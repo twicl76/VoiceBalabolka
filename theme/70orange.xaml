@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 70% 투명도 (Hex: B3) 테스트용 오렌지 테마 -->
+    <SolidColorBrush x:Key="BgColor" Color="#B3270A03"/>
+    <SolidColorBrush x:Key="BgMiddleColor" Color="#B37C2D12"/>
+    <SolidColorBrush x:Key="BgLighterColor" Color="#B39A3412"/>
+    <SolidColorBrush x:Key="FgMiddleColor" Color="#B3C2410C"/>
+    <SolidColorBrush x:Key="FgDarkColor" Color="#B3140501"/>
+    <SolidColorBrush x:Key="BorderColor" Color="#B39A3412"/>
+    <SolidColorBrush x:Key="ForderColor" Color="#B3C2410C"/>
+    <SolidColorBrush x:Key="FgColor" Color="#B3FFF7ED"/>
+    <SolidColorBrush x:Key="AccentColor" Color="#B3FB923C"/>
+
+    <SolidColorBrush x:Key="WindowBgBrush" Color="#B3270A03"/>
+    <SolidColorBrush x:Key="BgAccentBrush" Color="#B37C2D12"/>
+    <SolidColorBrush x:Key="BgMiddleBrush" Color="#B39A3412"/>
+    <SolidColorBrush x:Key="BgLightBrush" Color="#B3C2410C"/>
+    <SolidColorBrush x:Key="BgDarkBrush" Color="#B3140501"/>
+    <SolidColorBrush x:Key="WindowFgBrush" Color="#B3FFF7ED"/>
+    <SolidColorBrush x:Key="AccentBgBrush" Color="#B3FB923C"/>
+    <SolidColorBrush x:Key="AccentFgBrush" Color="#B3270A03"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#B39A3412"/>
+    <SolidColorBrush x:Key="ControlBgBrush" Color="#B37C2D12"/>
+    <SolidColorBrush x:Key="AccentColorBrush" Color="#B3FB923C"/>
+
+</ResourceDictionary>

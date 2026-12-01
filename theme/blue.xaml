@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Blue 테마 (밝은 강조색 + 파스텔 + 네온 체계) -->
+    <SolidColorBrush x:Key="BgColor" Color="#CC090D16"/>
+    <SolidColorBrush x:Key="BgMiddleColor" Color="#CC1E293B"/>
+    <SolidColorBrush x:Key="BgLighterColor" Color="#CC334155"/>
+    <SolidColorBrush x:Key="FgMiddleColor" Color="#CC475569"/>
+    <SolidColorBrush x:Key="FgDarkColor" Color="#CC05080E"/>
+    <SolidColorBrush x:Key="BorderColor" Color="#CC334155"/>
+    <SolidColorBrush x:Key="ForderColor" Color="#CC475569"/>
+    <SolidColorBrush x:Key="FgColor" Color="#CCF8FAFC"/>
+    <SolidColorBrush x:Key="AccentColor" Color="#CC38BDF8"/>
+
+    <SolidColorBrush x:Key="WindowBgBrush" Color="#CC090D16"/>
+    <SolidColorBrush x:Key="BgAccentBrush" Color="#CC1E293B"/>
+    <SolidColorBrush x:Key="BgMiddleBrush" Color="#CC334155"/>
+    <SolidColorBrush x:Key="BgLightBrush" Color="#CC475569"/>
+    <SolidColorBrush x:Key="BgDarkBrush" Color="#CC05080E"/>
+    <SolidColorBrush x:Key="WindowFgBrush" Color="#CCF8FAFC"/>
+    <SolidColorBrush x:Key="AccentBgBrush" Color="#CC38BDF8"/>
+    <SolidColorBrush x:Key="AccentFgBrush" Color="#CC0F172A"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#CC334155"/>
+    <SolidColorBrush x:Key="ControlBgBrush" Color="#CC1E293B"/>
+    <SolidColorBrush x:Key="AccentColorBrush" Color="#CC38BDF8"/>
+
+</ResourceDictionary>
