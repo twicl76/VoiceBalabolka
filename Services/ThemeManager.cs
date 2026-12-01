@@ -150,7 +150,6 @@ public sealed class ThemeManager
 
     public static Color GetContrastTextColor(Color bg)
     {
-        // Composite semi-transparent theme colors over a neutral mid/dark base if needed
         double a = bg.A / 255.0;
         var opaque = Color.FromRgb(
             (byte)Math.Round(bg.R * a + 24 * (1 - a)),
@@ -171,15 +170,20 @@ public sealed class ThemeManager
         return fallback;
     }
 
-    public void ChangeTheme(string themeName)
+    public double ChangeTheme(string themeName, bool preserveOpacity = false)
     {
         _currentTheme = !string.IsNullOrWhiteSpace(themeName) ? themeName.Trim().ToLowerInvariant() : "dark";
         if (_currentTheme == "50" && !File.Exists(Path.Combine(_themeDirectory, "50.xaml"))) _currentTheme = "50blue";
         else if (_currentTheme == "60" && !File.Exists(Path.Combine(_themeDirectory, "60.xaml"))) _currentTheme = "60green";
         else if (_currentTheme == "70" && !File.Exists(Path.Combine(_themeDirectory, "70.xaml"))) _currentTheme = "70orange";
 
+        double targetOpacity = 1.0;
+        if (_currentTheme.StartsWith("50")) targetOpacity = 0.5;
+        else if (_currentTheme.StartsWith("60")) targetOpacity = 0.6;
+        else if (_currentTheme.StartsWith("70")) targetOpacity = 0.7;
+
         var dict = LoadThemeDictionaryRaw(_currentTheme);
-        if (dict is null) return;
+        if (dict is null) return targetOpacity;
 
         var appRes = Application.Current.Resources;
         appRes.MergedDictionaries.Clear();
@@ -190,7 +194,6 @@ public sealed class ThemeManager
                 appRes[k] = dict[k];
         }
 
-        // Derive opaque/readable brushes + automatic WCAG contrast foregrounds
         var winBg = ExtractColor(dict, "WindowBgBrush", Color.FromRgb(30, 30, 34));
         var panelBg = ExtractColor(dict, "BgAccentBrush", winBg);
         var ctrlBg = ExtractColor(dict, "ControlBgBrush", panelBg);
@@ -201,7 +204,6 @@ public sealed class ThemeManager
         var ctrlFg = GetContrastTextColor(ctrlBg);
         var accentFg = GetContrastTextColor(accentBg);
 
-        // Ensure opaque solid backgrounds for readability in reader/controls
         appRes["AppBgBrush"] = new SolidColorBrush(Color.FromRgb(winBg.R, winBg.G, winBg.B));
         appRes["PanelBgBrush"] = new SolidColorBrush(Color.FromRgb(panelBg.R, panelBg.G, panelBg.B));
         appRes["ControlBgBrush"] = new SolidColorBrush(Color.FromRgb(ctrlBg.R, ctrlBg.G, ctrlBg.B));
@@ -222,16 +224,69 @@ public sealed class ThemeManager
         appRes[SystemColors.HighlightTextBrushKey] = new SolidColorBrush(accentFg);
         appRes[SystemColors.InactiveSelectionHighlightTextBrushKey] = new SolidColorBrush(accentFg);
 
-        double targetOpacity = 1.0;
-        if (_currentTheme.StartsWith("50")) targetOpacity = 0.5;
-        else if (_currentTheme.StartsWith("60")) targetOpacity = 0.6;
-        else if (_currentTheme.StartsWith("70")) targetOpacity = 0.7;
-
         foreach (Window win in Application.Current.Windows)
         {
-            win.Opacity = targetOpacity;
+            if (!preserveOpacity && win.AllowsTransparency)
+                win.Opacity = targetOpacity;
             win.InvalidateVisual();
         }
+
+        return targetOpacity;
+    }
+
+    public void ApplyLiveBrushOverride(string key, Color color)
+    {
+        var appRes = Application.Current.Resources;
+        appRes[key] = new SolidColorBrush(color);
+
+        var opaque = Color.FromRgb(color.R, color.G, color.B);
+        var contrastFg = GetContrastTextColor(color);
+
+        if (key is "WindowBgBrush" or "BgColor")
+        {
+            appRes["AppBgBrush"] = new SolidColorBrush(opaque);
+            appRes["TextBrush"] = new SolidColorBrush(contrastFg);
+            appRes["WindowFgBrush"] = new SolidColorBrush(contrastFg);
+        }
+        else if (key is "BgAccentBrush" or "BgMiddleColor")
+        {
+            appRes["PanelBgBrush"] = new SolidColorBrush(opaque);
+            appRes["PanelTextBrush"] = new SolidColorBrush(contrastFg);
+        }
+        else if (key is "ControlBgBrush" or "BgLightBrush")
+        {
+            appRes["ControlBgBrush"] = new SolidColorBrush(opaque);
+            appRes["ControlTextBrush"] = new SolidColorBrush(contrastFg);
+        }
+        else if (key is "AccentBgBrush" or "AccentColor" or "AccentColorBrush")
+        {
+            appRes["AccentBrush"] = new SolidColorBrush(opaque);
+            appRes["AccentTextBrush"] = new SolidColorBrush(contrastFg);
+            appRes["AccentFgBrush"] = new SolidColorBrush(contrastFg);
+            appRes[SystemColors.HighlightBrushKey] = new SolidColorBrush(opaque);
+            appRes[SystemColors.InactiveSelectionHighlightBrushKey] = new SolidColorBrush(opaque);
+            appRes[SystemColors.HighlightTextBrushKey] = new SolidColorBrush(contrastFg);
+            appRes[SystemColors.InactiveSelectionHighlightTextBrushKey] = new SolidColorBrush(contrastFg);
+        }
+        else if (key is "BorderBrush" or "BorderColor")
+        {
+            appRes["BorderBrushTheme"] = new SolidColorBrush(opaque);
+        }
+        else if (key is "WindowFgBrush" or "FgColor")
+        {
+            appRes["TextBrush"] = new SolidColorBrush(opaque);
+            appRes["PanelTextBrush"] = new SolidColorBrush(opaque);
+            appRes["ControlTextBrush"] = new SolidColorBrush(opaque);
+        }
+        else if (key is "AccentFgBrush")
+        {
+            appRes["AccentTextBrush"] = new SolidColorBrush(opaque);
+            appRes[SystemColors.HighlightTextBrushKey] = new SolidColorBrush(opaque);
+            appRes[SystemColors.InactiveSelectionHighlightTextBrushKey] = new SolidColorBrush(opaque);
+        }
+
+        foreach (Window win in Application.Current.Windows)
+            win.InvalidateVisual();
     }
 
     public List<(string Key, string HexColor)> LoadThemeColorEntries(string themeName)

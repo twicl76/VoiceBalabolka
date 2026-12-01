@@ -88,5 +88,13 @@
   "Msg_Info": "알림",
   "Msg_Done": "완료",
   "Msg_OpenDocFirst": "먼저 문서를 열어주세요.",
-  "Msg_ExportDone": "오디오북 저장이 완료되었습니다."
+  "Msg_ExportDone": "오디오북 저장이 완료되었습니다.",
+  "Lbl_Opacity": "투명도:",
+  "Tip_Topmost": "항상 위 고정",
+  "Lbl_Topmost": "항상 위",
+  "Tip_ThemeEditorLive": "행에 마우스를 올리거나 클릭하면 메인 창에서 수정될 영역이 표시됩니다. 수정 시 즉시 반영됩니다.",
+  "Chk_PickLock": "메인창 클릭으로 항목 선택",
+  "Btn_SaveAndApply": "저장 및 적용",
+  "Btn_SaveAs": "다른 이름으로 저장",
+  "Btn_PickColor": "색 선택"
 }

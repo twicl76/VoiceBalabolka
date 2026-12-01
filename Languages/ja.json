@@ -88,5 +88,13 @@
   "Msg_Info": "情報",
   "Msg_Done": "完了",
   "Msg_OpenDocFirst": "先にドキュメントを開いてください。",
-  "Msg_ExportDone": "オーディオブックの保存が完了しました。"
+  "Msg_ExportDone": "オーディオブックの保存が完了しました。",
+  "Lbl_Opacity": "不透明度:",
+  "Tip_Topmost": "常に手前に表示",
+  "Lbl_Topmost": "常に手前",
+  "Tip_ThemeEditorLive": "行にカーソルを合わせるかクリックすると、メイン画面の該当箇所がハイライト表示されます。",
+  "Chk_PickLock": "メイン画面クリックで選択",
+  "Btn_SaveAndApply": "保存して適用",
+  "Btn_SaveAs": "別名で保存",
+  "Btn_PickColor": "色選択"
 }

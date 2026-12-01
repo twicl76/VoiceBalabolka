@@ -110,6 +110,12 @@ public sealed class AppConfig
     [JsonPropertyName("right_panel_collapsed")]
     public bool RightPanelCollapsed { get; set; }
 
+    [JsonPropertyName("opacity_percent")]
+    public int OpacityPercent { get; set; } = 100;
+
+    [JsonPropertyName("topmost")]
+    public bool Topmost { get; set; }
+
     [JsonPropertyName("bookmarks")]
     public Dictionary<string, List<BookmarkItem>> Bookmarks { get; set; } = new();
 

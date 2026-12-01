@@ -126,6 +126,8 @@ public partial class MainWindow : Window
             _config.Encoding = GetSelectedTag(CmbEncoding, "auto");
             _config.Rules = _rulesEngine.Rules.ToList();
             _config.RightPanelCollapsed = _isRightPanelCollapsed;
+            _config.OpacityPercent = (int)Math.Round(SliderOpacity.Value);
+            _config.Topmost = Topmost;
 
             if (!string.IsNullOrEmpty(_currentFilePath))
             {
@@ -170,7 +172,15 @@ public partial class MainWindow : Window
         CmbLanguage.SelectedValue = Lang.CurrentLanguage;
 
         RefreshThemeCombo(_config.Theme);
-        _themeManager.ChangeTheme(_config.Theme);
+        _themeManager.ChangeTheme(_config.Theme, preserveOpacity: true);
+
+        int opPct = Math.Clamp(_config.OpacityPercent <= 0 ? 100 : _config.OpacityPercent, 20, 100);
+        SliderOpacity.Value = opPct;
+        LblOpacityPct.Text = $"{opPct}%";
+        Opacity = opPct / 100.0;
+
+        Topmost = _config.Topmost;
+        ChkTopmost.IsChecked = _config.Topmost;
 
         _ruleCollection.Clear();
         foreach (var r in _rulesEngine.Rules)
@@ -816,25 +826,33 @@ public partial class MainWindow : Window
         if (_isInitializing) return;
         if (CmbTheme.SelectedItem is string themeName)
         {
-            _themeManager.ChangeTheme(themeName);
+            double op = _themeManager.ChangeTheme(themeName);
+            _isInitializing = true;
+            int opPct = Math.Clamp((int)Math.Round(op * 100), 20, 100);
+            SliderOpacity.Value = opPct;
+            LblOpacityPct.Text = $"{opPct}%";
+            _isInitializing = false;
             LblStatus.Text = Lang.Get("Status_ThemeChanged", themeName);
         }
     }
 
     private void BtnThemeEditor_Click(object sender, RoutedEventArgs e)
     {
-        var editor = new ThemeEditorWindow(_themeManager, savedName =>
+        var editor = new ThemeEditorWindow(this, _themeManager, savedName =>
         {
             _isInitializing = true;
             RefreshThemeCombo(savedName);
+            double op = _themeManager.ChangeTheme(savedName);
+            int opPct = Math.Clamp((int)Math.Round(op * 100), 20, 100);
+            SliderOpacity.Value = opPct;
+            LblOpacityPct.Text = $"{opPct}%";
             _isInitializing = false;
-            _themeManager.ChangeTheme(savedName);
             LblStatus.Text = Lang.Get("Status_ThemeChanged", savedName);
         })
         {
             Owner = this
         };
-        editor.ShowDialog();
+        editor.Show();
     }
 
     private void TxtFontSize_Changed(object sender, RoutedEventArgs e)
@@ -1094,6 +1112,50 @@ public partial class MainWindow : Window
             RightTabs.Visibility = Visibility.Visible;
             BtnTogglePanel.Content = Lang.Get("Btn_CollapsePanel");
         }
+    }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2)
+        {
+            BtnMaxRestore_Click(sender, new RoutedEventArgs());
+        }
+        else if (e.ButtonState == MouseButtonState.Pressed)
+        {
+            try { DragMove(); } catch { }
+        }
+    }
+
+    private void BtnMinimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void BtnMaxRestore_Click(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized)
+        {
+            WindowState = WindowState.Normal;
+            BtnMaxRestore.Content = "□";
+        }
+        else
+        {
+            WindowState = WindowState.Maximized;
+            BtnMaxRestore.Content = "❐";
+        }
+    }
+
+    private void BtnClose_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void ChkTopmost_Changed(object sender, RoutedEventArgs e)
+    {
+        Topmost = ChkTopmost.IsChecked == true;
+    }
+
+    private void SliderOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        int pct = (int)Math.Round(e.NewValue);
+        if (LblOpacityPct is not null)
+            LblOpacityPct.Text = $"{pct}%";
+        if (!_isInitializing)
+            Opacity = Math.Clamp(pct / 100.0, 0.2, 1.0);
     }
 
     private static string FormatSrtTime(double sec)

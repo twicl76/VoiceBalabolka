@@ -88,5 +88,13 @@
   "Msg_Info": "Info",
   "Msg_Done": "Done",
   "Msg_OpenDocFirst": "Please open a document first.",
-  "Msg_ExportDone": "Audiobook export complete."
+  "Msg_ExportDone": "Audiobook export complete.",
+  "Lbl_Opacity": "Opacity:",
+  "Tip_Topmost": "Always on Top",
+  "Lbl_Topmost": "Always on Top",
+  "Tip_ThemeEditorLive": "Hover or click a row to highlight target areas on the main window. Edits preview live.",
+  "Chk_PickLock": "Pick from main window",
+  "Btn_SaveAndApply": "Save & Apply",
+  "Btn_SaveAs": "Save As",
+  "Btn_PickColor": "Pick"
 }

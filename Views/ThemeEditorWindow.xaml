@@ -3,71 +3,142 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:svc="clr-namespace:VoiceBalabolka.Services"
         Title="{svc:Lang Title_ThemeEditor}"
-        Width="560" Height="620" MinWidth="460" MinHeight="460"
-        WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource AppBgBrush}"
-        Foreground="{DynamicResource TextBrush}">
+        Width="580" Height="640" MinWidth="480" MinHeight="460"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip"
+        Background="Transparent"
+        WindowStartupLocation="CenterOwner">
 
-    <Grid Margin="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Border Background="{DynamicResource AppBgBrush}"
+            BorderBrush="{DynamicResource BorderBrushTheme}"
+            BorderThickness="1"
+            CornerRadius="6">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="32"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <Label Grid.Column="0" Content="{svc:Lang Lbl_ThemeTarget}" Foreground="{DynamicResource TextBrush}"/>
-            <ComboBox x:Name="CmbTargetTheme" Grid.Column="1" Margin="4,0,8,0" SelectionChanged="CmbTargetTheme_SelectionChanged"/>
-            <Button x:Name="BtnRestore" Grid.Column="2" Content="{svc:Lang Btn_RestoreTheme}" Click="BtnRestore_Click"/>
-            <Button x:Name="BtnDelete" Grid.Column="3" Content="{svc:Lang Btn_DeleteTheme}" Click="BtnDelete_Click" Margin="4,0,0,0"/>
-        </Grid>
+            <!-- Custom Titlebar -->
+            <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
+                    BorderThickness="0,0,0,1" CornerRadius="6,6,0,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid Margin="10,0,6,0">
+                    <TextBlock Text="{svc:Lang Title_ThemeEditor}" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{DynamicResource PanelTextBrush}"/>
+                    <Button Content="✕" Width="28" Height="24" HorizontalAlignment="Right" Padding="0" Click="BtnClose_Click"/>
+                </Grid>
+            </Border>
 
-        <DataGrid x:Name="GridColors" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False"
-                  Background="{DynamicResource ControlBgBrush}"
-                  RowBackground="{DynamicResource ControlBgBrush}"
-                  Foreground="{DynamicResource ControlTextBrush}"
-                  BorderBrush="{DynamicResource BorderBrushTheme}"
-                  GridLinesVisibility="Horizontal"
-                  HorizontalGridLinesBrush="{DynamicResource BorderBrushTheme}">
-            <DataGrid.ColumnHeaderStyle>
-                <Style TargetType="DataGridColumnHeader">
-                    <Setter Property="Background" Value="{DynamicResource PanelBgBrush}"/>
-                    <Setter Property="Foreground" Value="{DynamicResource PanelTextBrush}"/>
-                    <Setter Property="Padding" Value="6,4"/>
-                </Style>
-            </DataGrid.ColumnHeaderStyle>
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Key" Binding="{Binding Key}" IsReadOnly="True" Width="1.2*"/>
-                <DataGridTextColumn Header="Hex (#AARRGGBB)" Binding="{Binding HexColor, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
-                <DataGridTemplateColumn Header="Preview" Width="70">
-                    <DataGridTemplateColumn.CellTemplate>
+            <!-- Theme Selector & Options -->
+            <Border Grid.Row="1" Padding="10,8" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,0,1"
+                    Background="{DynamicResource PanelBgBrush}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Label Grid.Row="0" Grid.Column="0" Content="{svc:Lang Lbl_ThemeTarget}" Margin="0,0,6,4"/>
+                    <ComboBox x:Name="CmbTargetTheme" Grid.Row="0" Grid.Column="1" Margin="0,0,6,4"
+                              SelectionChanged="CmbTargetTheme_SelectionChanged"/>
+                    <Button x:Name="BtnRestore" Grid.Row="0" Grid.Column="2" Content="{svc:Lang Btn_RestoreTheme}" Margin="0,0,4,4"
+                            Click="BtnRestore_Click"/>
+                    <Button x:Name="BtnDelete" Grid.Row="0" Grid.Column="3" Content="{svc:Lang Btn_DeleteTheme}" Margin="0,0,0,4"
+                            Click="BtnDelete_Click"/>
+
+                    <Label Grid.Row="1" Grid.Column="0" Content="{svc:Lang Lbl_SaveAs}" Margin="0,0,6,4"/>
+                    <TextBox x:Name="TxtSaveAs" Grid.Row="1" Grid.Column="1" Margin="0,0,6,4"/>
+                    <CheckBox x:Name="ChkPickLock" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2"
+                              Content="{svc:Lang Chk_PickLock}" IsChecked="True" Margin="2,0,0,4"
+                              Foreground="{DynamicResource PanelTextBrush}"/>
+
+                    <TextBlock x:Name="TxtHint" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4"
+                               Text="{svc:Lang Tip_ThemeEditorLive}"
+                               Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold"
+                               TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+
+            <!-- Color Entries List -->
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="10,8" MouseLeave="ColorList_MouseLeave">
+                <ItemsControl x:Name="IcColorEntries">
+                    <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Height="18" CornerRadius="3" BorderThickness="1" BorderBrush="#888888" Background="{Binding PreviewBrush}"/>
+                            <Border CornerRadius="4" Padding="8,5" Margin="0,0,0,5"
+                                    MouseEnter="ColorRow_MouseEnter"
+                                    MouseLeftButtonDown="ColorRow_MouseLeftButtonDown"
+                                    Tag="{Binding}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource ControlBgBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushTheme}"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                <Setter Property="BorderThickness" Value="2"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="155"/>
+                                        <ColumnDefinition Width="32"/>
+                                        <ColumnDefinition Width="95"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="{Binding Key}"
+                                               Foreground="{DynamicResource ControlTextBrush}"
+                                               FontWeight="SemiBold" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Key}"/>
+
+                                    <Border Grid.Column="1" Width="24" Height="20" CornerRadius="3"
+                                            BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
+                                            Background="{Binding PreviewBrush}"
+                                            Cursor="Hand"
+                                            MouseLeftButtonDown="Swatch_MouseLeftButtonDown"
+                                            Tag="{Binding}"/>
+
+                                    <TextBox Grid.Column="2" Text="{Binding HexColor, UpdateSourceTrigger=PropertyChanged}"
+                                             FontFamily="Consolas" Margin="6,0,8,0" VerticalContentAlignment="Center"/>
+
+                                    <Slider Grid.Column="3" Minimum="0" Maximum="255"
+                                            Value="{Binding Alpha, Mode=TwoWay}"
+                                            VerticalAlignment="Center" Margin="0,0,6,0"/>
+
+                                    <Button Grid.Column="4" Content="{svc:Lang Btn_PickColor}"
+                                            Padding="8,2" Click="BtnPickColor_Click" Tag="{Binding}"/>
+                                </Grid>
+                            </Border>
                         </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-            </DataGrid.Columns>
-        </DataGrid>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
 
-        <Grid Grid.Row="2" Margin="0,8,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Label Grid.Column="0" Content="{svc:Lang Lbl_SaveAs}" Foreground="{DynamicResource TextBrush}"/>
-            <TextBox x:Name="TxtSaveAs" Grid.Column="1" Margin="6,0,0,0"/>
+            <!-- Bottom Actions -->
+            <Border Grid.Row="3" Padding="10,8" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,1,0,0"
+                    Background="{DynamicResource PanelBgBrush}" CornerRadius="0,0,6,6">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{svc:Lang Btn_SaveAs}" Click="BtnSaveAs_Click"/>
+                    <Button Content="{svc:Lang Btn_SaveAndApply}" FontWeight="Bold"
+                            Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentTextBrush}"
+                            Margin="6,0,0,0" Click="BtnSaveAndApply_Click"/>
+                    <Button Content="{svc:Lang Btn_Close}" Margin="6,0,0,0" Click="BtnClose_Click"/>
+                </StackPanel>
+            </Border>
         </Grid>
-
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button Content="{svc:Lang Btn_SaveTheme}" Width="90" Click="BtnSave_Click"/>
-            <Button Content="{svc:Lang Btn_Close}" Width="90" Margin="6,0,0,0" Click="BtnClose_Click"/>
-        </StackPanel>
-    </Grid>
+    </Border>
 </Window>

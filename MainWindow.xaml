@@ -4,6 +4,10 @@
         xmlns:svc="clr-namespace:VoiceBalabolka.Services"
         Title="VoiceBalabolka — VoiceStudio TTS Desktop Reader (.NET 10)"
         Width="1280" Height="820" MinWidth="960" MinHeight="620"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip"
+        Background="Transparent"
         WindowStartupLocation="CenterScreen"
         PreviewKeyDown="Window_PreviewKeyDown"
         Closing="Window_Closing">
@@ -65,16 +69,45 @@
         </Style>
     </Window.Resources>
 
-    <Grid Background="{DynamicResource AppBgBrush}">
+    <Border BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1" CornerRadius="6" Background="{DynamicResource AppBgBrush}">
+    <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="34"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Row 0: Main Toolbar -->
-        <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,0,1" Padding="6,4">
+        <!-- Row 0: Custom Titlebar (Transparency + Always on Top + Window Controls) -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
+                BorderThickness="0,0,0,1" CornerRadius="6,6,0,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid Margin="10,0,6,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="VoiceBalabolka — VoiceStudio TTS" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Foreground="{DynamicResource PanelTextBrush}"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{svc:Lang Lbl_Opacity}" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource PanelTextBrush}"/>
+                    <Slider x:Name="SliderOpacity" Minimum="20" Maximum="100" Value="100" Width="85" VerticalAlignment="Center"
+                            IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="SliderOpacity_ValueChanged"/>
+                    <TextBlock x:Name="LblOpacityPct" Text="100%" Width="38" VerticalAlignment="Center" Margin="4,0,8,0" Foreground="{DynamicResource PanelTextBrush}"/>
+
+                    <CheckBox x:Name="ChkTopmost" Content="{svc:Lang Lbl_Topmost}" ToolTip="{svc:Lang Tip_Topmost}"
+                              Foreground="{DynamicResource PanelTextBrush}" Margin="2,0,10,0"
+                              Checked="ChkTopmost_Changed" Unchecked="ChkTopmost_Changed"/>
+
+                    <Button Content="─" Width="30" Height="24" Padding="0" Click="BtnMinimize_Click"/>
+                    <Button x:Name="BtnMaxRestore" Content="□" Width="30" Height="24" Padding="0" Click="BtnMaxRestore_Click"/>
+                    <Button Content="✕" Width="30" Height="24" Padding="0" Click="BtnClose_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 1: Main Toolbar -->
+        <Border Grid.Row="1" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,0,1" Padding="6,4">
             <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="BtnOpenFile" Content="{svc:Lang Btn_OpenFile}" Click="BtnOpenFile_Click"/>
                 <Label Content="{svc:Lang Lbl_Encoding}" Margin="4,0,0,0"/>
@@ -108,8 +141,8 @@
             </WrapPanel>
         </Border>
 
-        <!-- Row 1: Volume, Clipboard & Panel Toggle -->
-        <Border Grid.Row="1" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,0,1" Padding="8,4">
+        <!-- Row 2: Volume, Clipboard & Panel Toggle -->
+        <Border Grid.Row="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,0,1" Padding="8,4">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -126,8 +159,8 @@
             </Grid>
         </Border>
 
-        <!-- Row 2: Main Split Content -->
-        <Grid Grid.Row="2" Margin="8">
+        <!-- Row 3: Main Split Content -->
+        <Grid Grid.Row="3" Margin="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2.1*" MinWidth="460"/>
                 <ColumnDefinition x:Name="ColSplitter" Width="8"/>
@@ -402,8 +435,8 @@
             </TabControl>
         </Grid>
 
-        <!-- Row 3: Status Bar -->
-        <StatusBar Grid.Row="3" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource PanelTextBrush}">
+        <!-- Row 4: Status Bar -->
+        <StatusBar Grid.Row="4" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource PanelTextBrush}">
             <StatusBarItem HorizontalAlignment="Left">
                 <TextBlock x:Name="LblStatus" Text="{svc:Lang Status_Ready}" Foreground="{DynamicResource PanelTextBrush}"/>
             </StatusBarItem>
@@ -412,4 +445,5 @@
             </StatusBarItem>
         </StatusBar>
     </Grid>
+    </Border>
 </Window>
