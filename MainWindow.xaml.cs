@@ -213,6 +213,15 @@ public partial class MainWindow : Window
         UpdateCounter();
         if (string.IsNullOrEmpty(_currentFilePath))
             LblFileTitle.Text = Lang.Get("Lbl_NoFile");
+        if (!string.IsNullOrEmpty(_lastStatusKey))
+            LblStatus.Text = _lastStatusArgs.Length > 0 ? Lang.Get(_lastStatusKey, _lastStatusArgs) : Lang.Get(_lastStatusKey);
+    }
+
+    private void SetStatus(string key, params object[] args)
+    {
+        _lastStatusKey = key;
+        _lastStatusArgs = args;
+        LblStatus.Text = args.Length > 0 ? Lang.Get(key, args) : Lang.Get(key);
     }
 
     private void ApplyReaderFontSize()
