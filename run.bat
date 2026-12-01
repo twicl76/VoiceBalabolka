@@ -1,4 +1,4 @@
 @echo off
-chcp 65001 >nul
+setlocal
 dotnet run --project "%~dp0VoiceBalabolka.csproj"
 if errorlevel 1 pause
