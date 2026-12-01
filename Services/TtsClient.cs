@@ -341,7 +341,9 @@ public static class AudioTimeStretcher
         int leadMs = 80,
         int trailMs = 350)
     {
-        var (stretched, note) = TimeStretchWavWithStatus(rawWavBytes, speed);
+        // 배속(atempo/WSOLA) 필터가 첫 자음을 깎아먹지 않도록 변환 전 앞쪽에 120ms 무음을 먼저 확보
+        var prePadded = WavHelper.AddWavSilence(rawWavBytes, leadMs: 120, trailMs: 40);
+        var (stretched, note) = TimeStretchWavWithStatus(prePadded, speed);
         return (WavHelper.AddWavSilence(stretched, leadMs, trailMs), note);
     }
 }

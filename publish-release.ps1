@@ -144,17 +144,26 @@ Write-Host "[5/6] SHA-256 해시 계산 완료" -ForegroundColor Green
 $Hash = (Get-FileHash $ZipPath -Algorithm SHA256).Hash.ToLower()
 
 $ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
-$ReleaseNotesPath = Join-Path $ScriptRoot "RELEASE_NOTES.md"
-if (Test-Path $ReleaseNotesPath) {
-    $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $RnText = [System.IO.File]::ReadAllText($ReleaseNotesPath, $Utf8NoBom)
-    $RnText = [regex]::Replace($RnText, '(?m)^## VoiceBalabolka(?:\s+v?[A-Za-z0-9._-]+)?[^\S\r\n]*(?=\r?$)', "## VoiceBalabolka $DisplayVersion")
-    $RnText = [regex]::Replace($RnText, '(?m)^([-*]\s+)\*\*(배포 아카이브|Release Archive):\*\*[^\r\n]*(?=\r?$)', "`$1**`$2:** ``$ZipName``")
-    $RnText = [regex]::Replace($RnText, '(?m)^([-*]\s+)\*\*SHA-256:\*\*[^\r\n]*(?=\r?$)', "`$1**SHA-256:** ``$Hash``")
-    $RnText = [regex]::Replace($RnText, 'https://www\.virustotal\.com/gui/file/[^)\s]+', "https://www.virustotal.com/gui/file/$Hash")
-    $RnText = [regex]::Replace($RnText, 'VoiceBalabolka[A-Za-z0-9_.-]*\.zip', $ZipName)
-    [System.IO.File]::WriteAllText($ReleaseNotesPath, $RnText, $Utf8NoBom)
-    Write-Host "[완료] RELEASE_NOTES.md 버전($DisplayVersion / $ZipName) 및 SHA-256 해시 자동 업데이트 완료" -ForegroundColor Green
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$UpdatedEnglishNotes = $false
+foreach ($ReleaseNotesFile in @("RELEASE_NOTES.md", "RELEASE_NOTES.en.md", "RELEASE_NOTES_en.md")) {
+    $ReleaseNotesPath = Join-Path $ScriptRoot $ReleaseNotesFile
+    if (Test-Path $ReleaseNotesPath) {
+        $RnText = [System.IO.File]::ReadAllText($ReleaseNotesPath, $Utf8NoBom)
+        $RnText = [regex]::Replace($RnText, '(?im)^##\s+VoiceBalabolka(?:\s+v?[A-Za-z0-9._-]+)?[^\S\r\n]*(?=\r?$)', "## VoiceBalabolka $DisplayVersion")
+        $RnText = [regex]::Replace($RnText, '(?im)^(\s*[-*]\s+)\*\*(배포 아카이브|Release Archive):?\*\*:?[^\r\n]*(?=\r?$)', "`$1**`$2:** ``$ZipName``")
+        $RnText = [regex]::Replace($RnText, '(?im)^(\s*[-*]\s+)\*\*SHA-?256:?\*\*:?[^\r\n]*(?=\r?$)', "`$1**SHA-256:** ``$Hash``")
+        $RnText = [regex]::Replace($RnText, 'https://www\.virustotal\.com/gui/file/[^)\s]+', "https://www.virustotal.com/gui/file/$Hash")
+        $RnText = [regex]::Replace($RnText, 'VoiceBalabolka[A-Za-z0-9_.-]*\.zip', $ZipName)
+        [System.IO.File]::WriteAllText($ReleaseNotesPath, $RnText, $Utf8NoBom)
+        Write-Host "[완료] $ReleaseNotesFile 버전($DisplayVersion / $ZipName) 및 SHA-256 해시 자동 업데이트 완료" -ForegroundColor Green
+        if ($ReleaseNotesFile -ne "RELEASE_NOTES.md") { $UpdatedEnglishNotes = $true }
+    } elseif ($ReleaseNotesFile -eq "RELEASE_NOTES.md") {
+        Write-Host "[안내] $ReleaseNotesFile 파일을 찾을 수 없어 건너뛰었습니다: $ReleaseNotesPath" -ForegroundColor Yellow
+    }
+}
+if (-not $UpdatedEnglishNotes) {
+    Write-Host "[안내] 영문 릴리즈 노트(RELEASE_NOTES.en.md / release_notes_en.md)를 찾을 수 없어 건너뛰었습니다." -ForegroundColor Yellow
 }
 
 Write-Host "[6/6] Inno Setup 설치 프로그램 생성 확인 중..." -ForegroundColor Cyan
@@ -164,7 +173,6 @@ $SetupHash = ""
 $SetupSigned = $false
 
 if (Test-Path $IssPath) {
-    $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     $IssText = [System.IO.File]::ReadAllText($IssPath, $Utf8NoBom)
     $IssText = [regex]::Replace($IssText, '(?m)^(\s*#define\s+VersionTag\s+)"[^"]*"', "`$1`"$VersionTag`"")
     $IssText = [regex]::Replace($IssText, '(?m)^(\s*#define\s+AppVer\s+)"[^"]*"', "`$1`"$SemVer`"")

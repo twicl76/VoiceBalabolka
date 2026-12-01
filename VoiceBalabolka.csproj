@@ -41,4 +41,21 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="publish\**" />
+    <Compile Remove="release\**" />
+    <EmbeddedResource Remove="publish\**" />
+    <EmbeddedResource Remove="release\**" />
+    <None Remove="publish\**" />
+    <None Remove="release\**" />
+    <Page Remove="publish\**" />
+    <Page Remove="release\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="publish-release.ps1" />
+    <None Remove="var.txt" />
+    <None Remove="VoiceBalabolka.iss" />
+  </ItemGroup>
+
 </Project>
