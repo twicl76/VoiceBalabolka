@@ -15,8 +15,8 @@ First official release of the Windows desktop TTS reader built with `.NET 10 WPF
 
 ### Release Info
 - **Release Archive:** `VoiceBalabolkaV100.zip`
-- **SHA-256:** `Automatically updated when running publish-release.ps1`
-- **VirusTotal:** https://www.virustotal.com/gui/file/pending
+- **SHA-256:** `e17e5f82df9a4b360559b17d933b61aa363a753f2dd9661eabbd39d177d10432`
+- **VirusTotal:** https://www.virustotal.com/gui/file/e17e5f82df9a4b360559b17d933b61aa363a753f2dd9661eabbd39d177d10432
 
 ### Getting Started
 - Extract the portable ZIP (`VoiceBalabolkaV100.zip`) and run `VoiceBalabolka.exe` (requires `.NET 10 Desktop Runtime`)
