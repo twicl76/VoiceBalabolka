@@ -15,4 +15,4 @@ This software uses the following open-source packages:
    - License: MIT License
 
 4. FFmpeg (Optional external CLI, NOT bundled in this distribution)
-   - If installed separately on PATH by the user, subject to FFmpeg's own LGPL v2.1+ / GPL license terms.
+   - If installed separately on PATH by the user, it is subject to FFmpeg's own LGPL v2.1+ / GPL license terms.

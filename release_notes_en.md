@@ -15,8 +15,8 @@ First official release of the Windows desktop TTS reader built with `.NET 10 WPF
 
 ### Release Info
 - **Release Archive:** `VoiceBalabolkaV100.zip`
-- **SHA-256:** `2455c612538753349928ee382691179062a2e4eff2385e2efc806e8f9808e2b0`
-- **VirusTotal:** https://www.virustotal.com/gui/file/2455c612538753349928ee382691179062a2e4eff2385e2efc806e8f9808e2b0
+- **SHA-256:** `Automatically updated when running publish-release.ps1`
+- **VirusTotal:** https://www.virustotal.com/gui/file/pending
 
 ### Getting Started
 - Extract the portable ZIP (`VoiceBalabolkaV100.zip`) and run `VoiceBalabolka.exe` (requires `.NET 10 Desktop Runtime`)
@@ -26,4 +26,4 @@ First official release of the Windows desktop TTS reader built with `.NET 10 WPF
 - **[PdfPig](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FUglyToad%2FPdfPig)** (v0.1.14) — Apache License 2.0
 - **[System.Speech](https://www.google.com/search?q=https%3A%2F%2Fwww.nuget.org%2Fpackages%2FSystem.Speech%2F10.0.0)** (v10.0.0) — MIT License
 - **.NET 10 / WPF** — MIT License
-- **FFmpeg** (optional external CLI, not bundled) — Subject to its own license (LGPL/GPL) when installed on the user's system
+- **FFmpeg** (optional external CLI, not bundled) — Subject to FFmpeg's own license (LGPL v2.1+ / GPL) when installed separately by the user
