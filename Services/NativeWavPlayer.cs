@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -73,11 +73,11 @@ public sealed class NativeWavPlayer : IDisposable
 
         int rc = Mci($"open \"{_tmpPath}\" type waveaudio alias {_alias}", out _);
         if (rc != 0)
-            throw new InvalidOperationException($"WAV 열기 실패 (MCI 오류 코드: {rc})");
+            throw new InvalidOperationException(Lang.Get("Err_WavOpenFailed", rc));
 
         rc = Mci($"play {_alias}", out _);
         if (rc != 0)
-            throw new InvalidOperationException($"WAV 재생 실패 (MCI 오류 코드: {rc})");
+            throw new InvalidOperationException(Lang.Get("Err_WavPlayFailed", rc));
 
         _isPlaying = true;
         _pollTimer.Start();

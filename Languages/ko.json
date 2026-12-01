@@ -105,5 +105,22 @@
   "Update_UpToDate": "현재 최신 버전({0})을 사용 중입니다.",
   "Update_CheckFailed": "업데이트 확인에 실패했습니다:\n{0}",
   "Update_DownloadFailed": "업데이트 다운로드에 실패했습니다:\n{0}",
-  "Update_RepoNotSet": "GitHub 저장소(owner/repo)가 설정되지 않았습니다."
+  "Update_RepoNotSet": "GitHub 저장소(owner/repo)가 설정되지 않았습니다.",
+  "Status_FallbackAvailable": "VoiceStudio 미연결 → Windows / Edge TTS 사용 가능",
+  "Msg_FallbackLoaded": "VoiceStudio에 연결할 수 없어 Windows / Edge TTS 폴백 목록을 불러왔습니다.",
+  "Note_EdgeFallback": "Edge 실패({0}) → Windows TTS",
+  "Note_VoiceStudioFallback": "VoiceStudio 미연결 → Windows TTS",
+  "Note_WsolaFallback": "FFmpeg 배속 실패({0}) → 내장 WSOLA 배속 적용",
+  "Err_FfmpegNotInstalled": "ffmpeg 미설치",
+  "Err_FfmpegStartFailed": "ffmpeg 시작 실패",
+  "Err_FfmpegTimeout": "ffmpeg 시간 초과",
+  "Err_Mp3ToWavFailed": "MP3→WAV 변환 실패",
+  "Err_EdgeEmptyAudio": "Edge TTS 응답 오디오가 비어 있습니다.",
+  "Err_InvalidWav": "유효한 WAV 파일이 아닙니다.",
+  "Err_WavDataChunkNotFound": "WAV 데이터 청크를 찾을 수 없습니다.",
+  "Err_UnsupportedWavFormat": "지원되지 않는 WAV 포맷({0}ch, {1}bit)",
+  "Err_SpeedProcessFailed": "배속 처리 실패 — FFmpeg: {0} / WSOLA: {1}",
+  "Err_WavOpenFailed": "WAV 열기 실패 (MCI 오류 코드: {0})",
+  "Err_WavPlayFailed": "WAV 재생 실패 (MCI 오류 코드: {0})",
+  "Err_DocxMissingXml": "DOCX 내부에 word/document.xml이 없습니다."
 }

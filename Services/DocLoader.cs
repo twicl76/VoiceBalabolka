@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.IO.Compression;
 using System.Net;
 using System.Text;
@@ -58,7 +58,7 @@ public static class DocLoader
     {
         using var zip = ZipFile.OpenRead(path);
         var entry = zip.GetEntry("word/document.xml")
-            ?? throw new InvalidDataException("DOCX 내부에 word/document.xml이 없습니다.");
+            ?? throw new InvalidDataException(Lang.Get("Err_DocxMissingXml"));
         using var stream = entry.Open();
         var doc = XDocument.Load(stream);
         XNamespace w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";

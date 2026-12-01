@@ -105,5 +105,22 @@
   "Update_UpToDate": "You are using the latest version ({0}).",
   "Update_CheckFailed": "Failed to check for updates:\n{0}",
   "Update_DownloadFailed": "Failed to download update:\n{0}",
-  "Update_RepoNotSet": "GitHub repository (owner/repo) is not configured."
+  "Update_RepoNotSet": "GitHub repository (owner/repo) is not configured.",
+  "Status_FallbackAvailable": "VoiceStudio belum terhubung → Windows / Edge TTS tersedia",
+  "Msg_FallbackLoaded": "Tidak dapat terhubung ke VoiceStudio. Daftar suara cadangan Windows / Edge TTS dimuat.",
+  "Note_EdgeFallback": "Edge gagal ({0}) → Windows TTS",
+  "Note_VoiceStudioFallback": "VoiceStudio belum terhubung → Windows TTS",
+  "Note_WsolaFallback": "Kecepatan FFmpeg gagal ({0}) → Menggunakan WSOLA bawaan",
+  "Err_FfmpegNotInstalled": "ffmpeg belum terpasang",
+  "Err_FfmpegStartFailed": "Gagal menjalankan ffmpeg",
+  "Err_FfmpegTimeout": "ffmpeg melebihi batas waktu",
+  "Err_Mp3ToWavFailed": "Konversi MP3→WAV gagal",
+  "Err_EdgeEmptyAudio": "Edge TTS mengembalikan audio kosong.",
+  "Err_InvalidWav": "Bukan file WAV yang valid.",
+  "Err_WavDataChunkNotFound": "Potongan data WAV tidak ditemukan.",
+  "Err_UnsupportedWavFormat": "Format WAV tidak didukung ({0}ch, {1}bit)",
+  "Err_SpeedProcessFailed": "Pemrosesan kecepatan gagal — FFmpeg: {0} / WSOLA: {1}",
+  "Err_WavOpenFailed": "Gagal membuka WAV (kode MCI: {0})",
+  "Err_WavPlayFailed": "Gagal memutar WAV (kode MCI: {0})",
+  "Err_DocxMissingXml": "word/document.xml tidak ditemukan di dalam DOCX."
 }

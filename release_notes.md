@@ -15,8 +15,8 @@ VoiceStudio(`http://127.0.0.1:3900`)와 연동하는 `.NET 10 WPF` 기반 Window
 
 ### 배포 정보
 - **배포 아카이브:** `VoiceBalabolkaV100.zip`
-- **SHA-256:** `2455c612538753349928ee382691179062a2e4eff2385e2efc806e8f9808e2b0`
-- **VirusTotal:** https://www.virustotal.com/gui/file/2455c612538753349928ee382691179062a2e4eff2385e2efc806e8f9808e2b0
+- **SHA-256:** `publish-release.ps1 실행 시 자동 기록됩니다`
+- **VirusTotal:** https://www.virustotal.com/gui/file/pending
 
 ### 실행 안내
 - 포터블 ZIP(`VoiceBalabolkaV100.zip`) 압축 해제 후 `VoiceBalabolka.exe` 실행 (`.NET 10 Desktop Runtime` 필요)

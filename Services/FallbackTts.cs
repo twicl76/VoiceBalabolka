@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net.WebSockets;
@@ -82,7 +82,7 @@ public static class FallbackTts
 
     private static byte[] ConvertMp3ToWavWithFfmpeg(byte[] mp3Bytes)
     {
-        var ffmpeg = FindFfmpeg() ?? throw new InvalidOperationException("ffmpeg 미설치");
+        var ffmpeg = FindFfmpeg() ?? throw new InvalidOperationException(Lang.Get("Err_FfmpegNotInstalled"));
         var psi = new ProcessStartInfo
         {
             FileName = ffmpeg,
@@ -93,7 +93,7 @@ public static class FallbackTts
             UseShellExecute = false,
             CreateNoWindow = true
         };
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("ffmpeg 시작 실패");
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException(Lang.Get("Err_FfmpegStartFailed"));
         using var outMs = new MemoryStream();
         var readTask = proc.StandardOutput.BaseStream.CopyToAsync(outMs);
         proc.StandardInput.BaseStream.Write(mp3Bytes, 0, mp3Bytes.Length);
@@ -101,12 +101,12 @@ public static class FallbackTts
         if (!proc.WaitForExit(15000))
         {
             try { proc.Kill(true); } catch { }
-            throw new TimeoutException("ffmpeg 변환 시간 초과");
+            throw new TimeoutException(Lang.Get("Err_FfmpegTimeout"));
         }
         readTask.Wait();
         var pcm = outMs.ToArray();
         if (proc.ExitCode != 0 || pcm.Length == 0)
-            throw new InvalidOperationException("MP3→WAV 변환 실패");
+            throw new InvalidOperationException(Lang.Get("Err_Mp3ToWavFailed"));
         return WavHelper.BuildWav(new WavFormat(1, 24000, 16), pcm);
     }
 
@@ -173,7 +173,7 @@ public static class FallbackTts
 
         var mp3 = mp3Ms.ToArray();
         if (mp3.Length == 0)
-            throw new InvalidOperationException("Edge TTS 응답 오디오가 비어 있습니다.");
+            throw new InvalidOperationException(Lang.Get("Err_EdgeEmptyAudio"));
 
         return ConvertMp3ToWavWithFfmpeg(mp3);
     }

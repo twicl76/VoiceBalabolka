@@ -105,5 +105,22 @@
   "Update_UpToDate": "You are using the latest version ({0}).",
   "Update_CheckFailed": "Failed to check for updates:\n{0}",
   "Update_DownloadFailed": "Failed to download update:\n{0}",
-  "Update_RepoNotSet": "GitHub repository (owner/repo) is not configured."
+  "Update_RepoNotSet": "GitHub repository (owner/repo) is not configured.",
+  "Status_FallbackAvailable": "VoiceStudio 未连接 → 可用 Windows / Edge TTS",
+  "Msg_FallbackLoaded": "无法连接到 VoiceStudio，已加载 Windows / Edge TTS 备用语音列表。",
+  "Note_EdgeFallback": "Edge 失败({0}) → Windows TTS",
+  "Note_VoiceStudioFallback": "VoiceStudio 未连接 → Windows TTS",
+  "Note_WsolaFallback": "FFmpeg 变速失败({0}) → 已应用内置 WSOLA",
+  "Err_FfmpegNotInstalled": "未安装 ffmpeg",
+  "Err_FfmpegStartFailed": "启动 ffmpeg 失败",
+  "Err_FfmpegTimeout": "ffmpeg 超时",
+  "Err_Mp3ToWavFailed": "MP3→WAV 转换失败",
+  "Err_EdgeEmptyAudio": "Edge TTS 返回的音频为空。",
+  "Err_InvalidWav": "不是有效的 WAV 文件。",
+  "Err_WavDataChunkNotFound": "未找到 WAV 数据块。",
+  "Err_UnsupportedWavFormat": "不支持的 WAV 格式({0}ch, {1}bit)",
+  "Err_SpeedProcessFailed": "变速处理失败 — FFmpeg: {0} / WSOLA: {1}",
+  "Err_WavOpenFailed": "打开 WAV 失败 (MCI 错误代码: {0})",
+  "Err_WavPlayFailed": "播放 WAV 失败 (MCI 错误代码: {0})",
+  "Err_DocxMissingXml": "DOCX 中未找到 word/document.xml。"
 }

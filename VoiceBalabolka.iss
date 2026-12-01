@@ -1,4 +1,4 @@
-; VoiceBalabolka Inno Setup Script
+﻿; VoiceBalabolka Inno Setup Script
 ; publish-release.ps1 연동 또는 Inno Setup IDE에서 직접 컴파일 가능
 #ifndef VersionTag
   #define VersionTag "V100"

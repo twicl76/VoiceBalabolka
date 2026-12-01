@@ -105,5 +105,22 @@
   "Update_UpToDate": "You are using the latest version ({0}).",
   "Update_CheckFailed": "Failed to check for updates:\n{0}",
   "Update_DownloadFailed": "Failed to download update:\n{0}",
-  "Update_RepoNotSet": "GitHub repository (owner/repo) is not configured."
+  "Update_RepoNotSet": "GitHub repository (owner/repo) is not configured.",
+  "Status_FallbackAvailable": "VoiceStudio nicht verbunden → Windows / Edge TTS verfügbar",
+  "Msg_FallbackLoaded": "Verbindung zu VoiceStudio fehlgeschlagen. Windows / Edge TTS-Fallbackstimmen wurden geladen.",
+  "Note_EdgeFallback": "Edge fehlgeschlagen ({0}) → Windows TTS",
+  "Note_VoiceStudioFallback": "VoiceStudio nicht verbunden → Windows TTS",
+  "Note_WsolaFallback": "FFmpeg-Tempo fehlgeschlagen ({0}) → Integriertes WSOLA aktiv",
+  "Err_FfmpegNotInstalled": "ffmpeg nicht installiert",
+  "Err_FfmpegStartFailed": "ffmpeg konnte nicht gestartet werden",
+  "Err_FfmpegTimeout": "ffmpeg-Zeitüberschreitung",
+  "Err_Mp3ToWavFailed": "MP3→WAV-Konvertierung fehlgeschlagen",
+  "Err_EdgeEmptyAudio": "Edge TTS hat leeres Audio zurückgegeben.",
+  "Err_InvalidWav": "Keine gültige WAV-Datei.",
+  "Err_WavDataChunkNotFound": "WAV-Datenchunk nicht gefunden.",
+  "Err_UnsupportedWavFormat": "Nicht unterstütztes WAV-Format ({0}ch, {1}bit)",
+  "Err_SpeedProcessFailed": "Tempoverarbeitung fehlgeschlagen — FFmpeg: {0} / WSOLA: {1}",
+  "Err_WavOpenFailed": "WAV konnte nicht geöffnet werden (MCI-Fehlercode: {0})",
+  "Err_WavPlayFailed": "WAV-Wiedergabe fehlgeschlagen (MCI-Fehlercode: {0})",
+  "Err_DocxMissingXml": "word/document.xml wurde in DOCX nicht gefunden."
 }

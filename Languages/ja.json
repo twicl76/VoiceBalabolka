@@ -105,5 +105,22 @@
   "Update_UpToDate": "最新バージョン ({0}) を使用中です。",
   "Update_CheckFailed": "更新の確認に失敗しました:\n{0}",
   "Update_DownloadFailed": "ダウンロードに失敗しました:\n{0}",
-  "Update_RepoNotSet": "GitHub リポジトリ (owner/repo) が設定されていません。"
+  "Update_RepoNotSet": "GitHub リポジトリ (owner/repo) が設定されていません。",
+  "Status_FallbackAvailable": "VoiceStudio 未接続 → Windows / Edge TTS 利用可能",
+  "Msg_FallbackLoaded": "VoiceStudio に接続できないため、Windows / Edge TTS のフォールバック音声を読み込みました。",
+  "Note_EdgeFallback": "Edge 失敗({0}) → Windows TTS",
+  "Note_VoiceStudioFallback": "VoiceStudio 未接続 → Windows TTS",
+  "Note_WsolaFallback": "FFmpeg 倍速失敗({0}) → 内蔵 WSOLA を適用",
+  "Err_FfmpegNotInstalled": "ffmpeg 未インストール",
+  "Err_FfmpegStartFailed": "ffmpeg の起動に失敗しました",
+  "Err_FfmpegTimeout": "ffmpeg がタイムアウトしました",
+  "Err_Mp3ToWavFailed": "MP3→WAV 変換に失敗しました",
+  "Err_EdgeEmptyAudio": "Edge TTS の応答音声が空です。",
+  "Err_InvalidWav": "有効な WAV ファイルではありません。",
+  "Err_WavDataChunkNotFound": "WAV データチャンクが見つかりません。",
+  "Err_UnsupportedWavFormat": "サポートされていない WAV 形式 ({0}ch, {1}bit)",
+  "Err_SpeedProcessFailed": "倍速処理に失敗 — FFmpeg: {0} / WSOLA: {1}",
+  "Err_WavOpenFailed": "WAV を開けませんでした (MCI エラーコード: {0})",
+  "Err_WavPlayFailed": "WAV 再生に失敗しました (MCI エラーコード: {0})",
+  "Err_DocxMissingXml": "DOCX 内に word/document.xml が見つかりません。"
 }

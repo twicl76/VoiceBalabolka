@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -63,6 +63,8 @@ public partial class MainWindow : Window
     private bool _isInternalSelection = false;
     private bool _isInitializing = true;
     private bool _isRightPanelCollapsed = false;
+    private string _lastStatusKey = "Status_Ready";
+    private object[] _lastStatusArgs = Array.Empty<object>();
     private GridLength _savedRightWidth = new GridLength(1.1, GridUnitType.Star);
 
     private readonly ObservableCollection<PronunciationRule> _ruleCollection = new();
@@ -248,7 +250,7 @@ public partial class MainWindow : Window
 
             ResplitDocument(targetIdx);
             RefreshBookmarkList();
-            LblStatus.Text = Lang.Get("Status_LoadedDoc", Path.GetFileName(path), _segments.Count);
+            SetStatus("Status_LoadedDoc", Path.GetFileName(path), _segments.Count);
         }
         catch (Exception ex)
         {
@@ -419,7 +421,7 @@ public partial class MainWindow : Window
                     ?? voices.FirstOrDefault(v => v.Name == prevId)
                     ?? voices[0];
                 CmbVoice.SelectedValue = match.Id;
-                LblStatus.Text = Lang.Get("Status_LoadedVoices", voices.Count);
+                SetStatus("Status_LoadedVoices", voices.Count);
             }
         }
         catch
@@ -434,9 +436,9 @@ public partial class MainWindow : Window
                     ?? fallback[0];
                 CmbVoice.SelectedValue = match.Id;
             }
-            LblStatus.Text = "VoiceStudio 미연결 → Windows / Edge TTS 사용 가능";
+            SetStatus("Status_FallbackAvailable");
             if (!silent)
-                MessageBox.Show("VoiceStudio에 연결할 수 없어 Windows / Edge TTS 폴백 목록을 불러왔습니다.", Lang.Get("Msg_Info"), MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Lang.Get("Msg_FallbackLoaded"), Lang.Get("Msg_Info"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
@@ -532,7 +534,7 @@ public partial class MainWindow : Window
 
         try
         {
-            LblStatus.Text = Lang.Get("Status_Synthesizing", idx + 1, _segments.Count);
+            SetStatus("Status_Synthesizing", idx + 1, _segments.Count);
             var req = CaptureSynthParams();
             var task = GetOrStartSynthTask(idx, req, ct);
             SchedulePrefetch(idx, req);
@@ -549,7 +551,7 @@ public partial class MainWindow : Window
         {
             if (gen == _cacheGeneration && _isPlaying)
             {
-                LblStatus.Text = ex.Message;
+                _lastStatusKey = ""; LblStatus.Text = ex.Message;
                 StopPlayback();
             }
         }
@@ -562,12 +564,12 @@ public partial class MainWindow : Window
             int vol = (int)Math.Round(SliderVolume.Value);
             _player.PlayWavBytes(wavBytes, vol);
             var baseStatus = Lang.Get("Status_Playing", idx + 1, _segments.Count);
-            LblStatus.Text = string.IsNullOrEmpty(note) ? baseStatus : $"{baseStatus} · {note}";
+            if (string.IsNullOrEmpty(note)) SetStatus("Status_Playing", idx + 1, _segments.Count); else { _lastStatusKey = ""; LblStatus.Text = $"{baseStatus} · {note}"; }
             SchedulePrefetch(idx, CaptureSynthParams());
         }
         catch (Exception ex)
         {
-            LblStatus.Text = ex.Message;
+            _lastStatusKey = ""; LblStatus.Text = ex.Message;
             StopPlayback();
         }
     }
@@ -610,7 +612,7 @@ public partial class MainWindow : Window
         else
         {
             StopPlayback();
-            LblStatus.Text = Lang.Get("Status_Done");
+            SetStatus("Status_Done");
         }
     }
 
@@ -769,11 +771,11 @@ public partial class MainWindow : Window
             if (_segments[idx].Text.Contains(query, StringComparison.OrdinalIgnoreCase))
             {
                 SelectSegment(idx);
-                LblStatus.Text = Lang.Get("Status_SearchFound", idx + 1);
+                SetStatus("Status_SearchFound", idx + 1);
                 return;
             }
         }
-        LblStatus.Text = Lang.Get("Status_SearchNotFound", query);
+        SetStatus("Status_SearchNotFound", query);
     }
 
     private void BtnEditText_Click(object sender, RoutedEventArgs e)
@@ -851,7 +853,7 @@ public partial class MainWindow : Window
             SliderOpacity.Value = opPct;
             LblOpacityPct.Text = $"{opPct}%";
             _isInitializing = false;
-            LblStatus.Text = Lang.Get("Status_ThemeChanged", themeName);
+            SetStatus("Status_ThemeChanged", themeName);
         }
     }
 
@@ -866,7 +868,7 @@ public partial class MainWindow : Window
             SliderOpacity.Value = opPct;
             LblOpacityPct.Text = $"{opPct}%";
             _isInitializing = false;
-            LblStatus.Text = Lang.Get("Status_ThemeChanged", savedName);
+            SetStatus("Status_ThemeChanged", savedName);
         })
         {
             Owner = this
@@ -922,7 +924,7 @@ public partial class MainWindow : Window
         if (preview.Length > 36) preview = preview[..36] + "...";
         list.Add(new BookmarkItem { Index = _currentIndex, Preview = preview });
         RefreshBookmarkList();
-        LblStatus.Text = Lang.Get("Status_BookmarkAdded", _currentIndex + 1);
+        SetStatus("Status_BookmarkAdded", _currentIndex + 1);
     }
 
     private void BtnJumpBookmark_Click(object sender, RoutedEventArgs e) => JumpSelectedBookmark();

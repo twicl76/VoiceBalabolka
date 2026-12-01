@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -21,7 +21,7 @@ public static class WavHelper
             || Encoding.ASCII.GetString(wavBytes, 0, 4) != "RIFF"
             || Encoding.ASCII.GetString(wavBytes, 8, 4) != "WAVE")
         {
-            throw new InvalidDataException("유효한 WAV 파일이 아닙니다.");
+            throw new InvalidDataException(Lang.Get("Err_InvalidWav"));
         }
 
         ushort channels = 1;
@@ -55,7 +55,7 @@ public static class WavHelper
         }
 
         if (pcm is null)
-            throw new InvalidDataException("WAV 데이터 청크를 찾을 수 없습니다.");
+            throw new InvalidDataException(Lang.Get("Err_WavDataChunkNotFound"));
 
         return (new WavFormat(channels, sampleRate, bitsPerSample), pcm);
     }
@@ -278,7 +278,7 @@ public static class AudioTimeStretcher
                     CreateNoWindow = true
                 };
 
-                using var proc = Process.Start(psi) ?? throw new InvalidOperationException("ffmpeg 시작 실패");
+                using var proc = Process.Start(psi) ?? throw new InvalidOperationException(Lang.Get("Err_FfmpegStartFailed"));
                 using var outMs = new MemoryStream();
                 using var errMs = new MemoryStream();
 
@@ -291,7 +291,7 @@ public static class AudioTimeStretcher
                 if (!proc.WaitForExit(30000))
                 {
                     try { proc.Kill(true); } catch { }
-                    throw new TimeoutException("ffmpeg 시간 초과");
+                    throw new TimeoutException(Lang.Get("Err_FfmpegTimeout"));
                 }
                 Task.WaitAll(readOutTask, readErrTask);
 
@@ -312,7 +312,7 @@ public static class AudioTimeStretcher
         }
         else
         {
-            ffmpegErr = "ffmpeg 미설치";
+            ffmpegErr = Lang.Get("Err_FfmpegNotInstalled");
         }
 
         try
@@ -325,13 +325,13 @@ public static class AudioTimeStretcher
                 var stretched = WsolaStretchPcm16(samples, (int)fmt.SampleRate, speed);
                 var outBytes = new byte[stretched.Length * 2];
                 Buffer.BlockCopy(stretched, 0, outBytes, 0, outBytes.Length);
-                return (WavHelper.BuildWav(fmt, outBytes), $"FFmpeg 배속 실패({ffmpegErr}) → 내장 WSOLA 배속 적용");
+                return (WavHelper.BuildWav(fmt, outBytes), Lang.Get("Note_WsolaFallback", ffmpegErr));
             }
-            throw new NotSupportedException($"지원되지 않는 WAV 포맷({fmt.Channels}ch, {fmt.BitsPerSample}bit)");
+            throw new NotSupportedException(Lang.Get("Err_UnsupportedWavFormat", fmt.Channels, fmt.BitsPerSample));
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"배속 처리 실패 — FFmpeg: {ffmpegErr} / WSOLA: {ex.Message}", ex);
+            throw new InvalidOperationException(Lang.Get("Err_SpeedProcessFailed", ffmpegErr, ex.Message), ex);
         }
     }
 
@@ -481,7 +481,7 @@ public sealed class VoiceStudioClient
             catch (Exception edgeEx)
             {
                 raw = await Task.Run(() => FallbackTts.SynthesizeWindowsWav(cleaned), ct);
-                prefixNote = $"Edge 실패({edgeEx.Message}) → Windows TTS";
+                prefixNote = Lang.Get("Note_EdgeFallback", edgeEx.Message);
             }
         }
         else
@@ -493,7 +493,7 @@ public sealed class VoiceStudioClient
             catch (HttpRequestException)
             {
                 raw = await Task.Run(() => FallbackTts.SynthesizeWindowsWav(cleaned), ct);
-                prefixNote = "VoiceStudio 미연결 → Windows TTS";
+                prefixNote = Lang.Get("Note_VoiceStudioFallback");
             }
         }
 
