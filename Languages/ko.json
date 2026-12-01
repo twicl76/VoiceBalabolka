@@ -96,5 +96,14 @@
   "Chk_PickLock": "메인창 클릭으로 항목 선택",
   "Btn_SaveAndApply": "저장 및 적용",
   "Btn_SaveAs": "다른 이름으로 저장",
-  "Btn_PickColor": "색 선택"
+  "Btn_PickColor": "색 선택",
+  "Lbl_GitHubRepo": "GitHub:",
+  "Tip_GitHubRepo": "owner/repo 형식 (예: myid/VoiceBalabolka)",
+  "Btn_CheckUpdate": "업데이트 확인",
+  "Update_Title": "업데이트 확인",
+  "Update_AvailablePrompt": "새 버전({0})이 있습니다. (현재: {1})\n지금 다운로드하여 업데이트할까요?",
+  "Update_UpToDate": "현재 최신 버전({0})을 사용 중입니다.",
+  "Update_CheckFailed": "업데이트 확인에 실패했습니다:\n{0}",
+  "Update_DownloadFailed": "업데이트 다운로드에 실패했습니다:\n{0}",
+  "Update_RepoNotSet": "GitHub 저장소(owner/repo)가 설정되지 않았습니다."
 }

@@ -96,5 +96,14 @@
   "Chk_PickLock": "メイン画面クリックで選択",
   "Btn_SaveAndApply": "保存して適用",
   "Btn_SaveAs": "別名で保存",
-  "Btn_PickColor": "色選択"
+  "Btn_PickColor": "色選択",
+  "Lbl_GitHubRepo": "GitHub:",
+  "Tip_GitHubRepo": "owner/repo 形式 (例: myid/VoiceBalabolka)",
+  "Btn_CheckUpdate": "更新確認",
+  "Update_Title": "アップデート確認",
+  "Update_AvailablePrompt": "新しいバージョン ({0}) があります。(現在: {1})\n今すぐ更新しますか？",
+  "Update_UpToDate": "最新バージョン ({0}) を使用中です。",
+  "Update_CheckFailed": "更新の確認に失敗しました:\n{0}",
+  "Update_DownloadFailed": "ダウンロードに失敗しました:\n{0}",
+  "Update_RepoNotSet": "GitHub リポジトリ (owner/repo) が設定されていません。"
 }

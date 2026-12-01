@@ -9,6 +9,16 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>VoiceBalabolka</AssemblyName>
     <RootNamespace>VoiceBalabolka</RootNamespace>
+    <AssemblyTitle>VoiceBalabolka</AssemblyTitle>
+    <Product>VoiceBalabolka</Product>
+    <Description>VoiceStudio TTS Desktop Reader</Description>
+    <Copyright>Copyright (c) 2026 VoiceBalabolka</Copyright>
+    <Version>1.0.0</Version>
+    <InformationalVersion>V100</InformationalVersion>
+    <DebugType>portable</DebugType>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +28,7 @@
 
   <ItemGroup>
     <PackageReference Include="PdfPig" Version="0.1.14" />
+    <PackageReference Include="System.Speech" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>

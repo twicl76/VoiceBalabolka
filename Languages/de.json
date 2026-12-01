@@ -96,5 +96,14 @@
   "Chk_PickLock": "Pick from main window",
   "Btn_SaveAndApply": "Save & Apply",
   "Btn_SaveAs": "Save As",
-  "Btn_PickColor": "Pick"
+  "Btn_PickColor": "Pick",
+  "Lbl_GitHubRepo": "GitHub:",
+  "Tip_GitHubRepo": "Format: owner/repo (e.g. myid/VoiceBalabolka)",
+  "Btn_CheckUpdate": "Check Update",
+  "Update_Title": "Check for Updates",
+  "Update_AvailablePrompt": "A new version ({0}) is available (Current: {1}).\nDownload and update now?",
+  "Update_UpToDate": "You are using the latest version ({0}).",
+  "Update_CheckFailed": "Failed to check for updates:\n{0}",
+  "Update_DownloadFailed": "Failed to download update:\n{0}",
+  "Update_RepoNotSet": "GitHub repository (owner/repo) is not configured."
 }

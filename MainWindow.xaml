@@ -87,7 +87,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="VoiceBalabolka — VoiceStudio TTS" FontWeight="SemiBold"
+                <TextBlock x:Name="LblAppTitle" Grid.Column="0" Text="VoiceBalabolka — VoiceStudio TTS" FontWeight="SemiBold"
                            VerticalAlignment="Center" Foreground="{DynamicResource PanelTextBrush}"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{svc:Lang Lbl_Opacity}" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource PanelTextBrush}"/>
@@ -332,6 +332,7 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
 
                                     <Label Grid.Row="0" Grid.Column="0" Content="{svc:Lang Lbl_Language}"/>
@@ -345,6 +346,10 @@
 
                                     <Label Grid.Row="2" Grid.Column="0" Content="{svc:Lang Lbl_FontSize}"/>
                                     <TextBox x:Name="TxtFontSize" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="13" Margin="0,2" LostFocus="TxtFontSize_Changed"/>
+
+                                    <Label Grid.Row="3" Grid.Column="0" Content="{svc:Lang Lbl_GitHubRepo}"/>
+                                    <TextBox x:Name="TxtGitHubRepo" Grid.Row="3" Grid.Column="1" Margin="0,2" ToolTip="{svc:Lang Tip_GitHubRepo}"/>
+                                    <Button x:Name="BtnCheckUpdate" Grid.Row="3" Grid.Column="2" Content="{svc:Lang Btn_CheckUpdate}" Click="BtnCheckUpdate_Click"/>
                                 </Grid>
                             </GroupBox>
                         </StackPanel>

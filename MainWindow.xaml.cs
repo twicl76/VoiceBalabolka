@@ -83,7 +83,9 @@ public partial class MainWindow : Window
         _isInitializing = false;
 
         _ = LoadVoicesAsync(silent: true);
+        LblAppTitle.Text = $"{AppVersion.DisplayName} — VoiceStudio TTS";
         RestoreLastDocument();
+        Loaded += (_, _) => _ = UpdateManager.CheckForUpdateOnStartupAsync(this, _config.GitHubRepo);
     }
 
     private void LoadConfig()
@@ -128,6 +130,7 @@ public partial class MainWindow : Window
             _config.RightPanelCollapsed = _isRightPanelCollapsed;
             _config.OpacityPercent = (int)Math.Round(SliderOpacity.Value);
             _config.Topmost = Topmost;
+            _config.GitHubRepo = TxtGitHubRepo.Text.Trim();
 
             if (!string.IsNullOrEmpty(_currentFilePath))
             {
@@ -181,6 +184,7 @@ public partial class MainWindow : Window
 
         Topmost = _config.Topmost;
         ChkTopmost.IsChecked = _config.Topmost;
+        TxtGitHubRepo.Text = _config.GitHubRepo;
 
         _ruleCollection.Clear();
         foreach (var r in _rulesEngine.Rules)
@@ -404,6 +408,7 @@ public partial class MainWindow : Window
             _client.BaseUrl = TxtServerUrl.Text.Trim().TrimEnd('/');
             _client.ApiKey = TxtApiKey.Text.Trim();
             var voices = await _client.FetchVoicesAsync();
+            voices.AddRange(FallbackTts.GetAvailableFallbackVoices());
 
             var prevId = (CmbVoice.SelectedValue as string) ?? _config.Voice;
             CmbVoice.ItemsSource = voices;
@@ -417,12 +422,21 @@ public partial class MainWindow : Window
                 LblStatus.Text = Lang.Get("Status_LoadedVoices", voices.Count);
             }
         }
-        catch (Exception ex)
+        catch
         {
+            var fallback = FallbackTts.GetAvailableFallbackVoices();
+            var prevId = (CmbVoice.SelectedValue as string) ?? _config.Voice;
+            CmbVoice.ItemsSource = fallback;
+            if (fallback.Count > 0)
+            {
+                var match = fallback.FirstOrDefault(v => v.Id == prevId)
+                    ?? fallback.FirstOrDefault(v => v.Id.StartsWith("win:", StringComparison.Ordinal))
+                    ?? fallback[0];
+                CmbVoice.SelectedValue = match.Id;
+            }
+            LblStatus.Text = "VoiceStudio 미연결 → Windows / Edge TTS 사용 가능";
             if (!silent)
-                MessageBox.Show(ex.Message, Lang.Get("Msg_Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
-            else
-                LblStatus.Text = Lang.Get("Status_VoiceDisconnected");
+                MessageBox.Show("VoiceStudio에 연결할 수 없어 Windows / Edge TTS 폴백 목록을 불러왔습니다.", Lang.Get("Msg_Info"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
@@ -805,6 +819,11 @@ public partial class MainWindow : Window
             _rawText = editor.Text;
             ResplitDocument(0);
         }
+    }
+
+    private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        await UpdateManager.CheckForUpdateManualAsync(this, TxtGitHubRepo.Text.Trim());
     }
 
     private async void BtnLoadVoices_Click(object sender, RoutedEventArgs e) => await LoadVoicesAsync(silent: false);

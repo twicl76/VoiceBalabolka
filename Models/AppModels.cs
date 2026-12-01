@@ -116,6 +116,9 @@ public sealed class AppConfig
     [JsonPropertyName("topmost")]
     public bool Topmost { get; set; }
 
+    [JsonPropertyName("github_repo")]
+    public string GitHubRepo { get; set; } = "twicl76/VoiceBalabolka";
+
     [JsonPropertyName("bookmarks")]
     public Dictionary<string, List<BookmarkItem>> Bookmarks { get; set; } = new();
 

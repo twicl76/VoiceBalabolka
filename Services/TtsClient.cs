@@ -458,11 +458,51 @@ public sealed class VoiceStudioClient
         int trailSilenceMs = 200,
         CancellationToken ct = default)
     {
-        var raw = await SynthesizeRawAsync(text, voice, model, ct);
-        return await Task.Run(
+        string cleaned = AudioTimeStretcher.PadTtsInput(text);
+        byte[] raw;
+        string prefixNote = "";
+
+        if (!string.IsNullOrEmpty(voice) && voice.StartsWith("win:", StringComparison.Ordinal))
+        {
+            string wname = voice[4..];
+            raw = await Task.Run(() => FallbackTts.SynthesizeWindowsWav(cleaned, wname), ct);
+            prefixNote = "Windows TTS";
+        }
+        else if (!string.IsNullOrEmpty(voice) && voice.StartsWith("edge:", StringComparison.Ordinal))
+        {
+            string ename = voice[5..];
+            try
+            {
+                raw = await FallbackTts.SynthesizeEdgeWavAsync(cleaned, ename, ct);
+                prefixNote = "Edge TTS";
+            }
+            catch (Exception edgeEx)
+            {
+                raw = await Task.Run(() => FallbackTts.SynthesizeWindowsWav(cleaned), ct);
+                prefixNote = $"Edge 실패({edgeEx.Message}) → Windows TTS";
+            }
+        }
+        else
+        {
+            try
+            {
+                raw = await SynthesizeRawAsync(text, voice, model, ct);
+            }
+            catch (HttpRequestException)
+            {
+                raw = await Task.Run(() => FallbackTts.SynthesizeWindowsWav(cleaned), ct);
+                prefixNote = "VoiceStudio 미연결 → Windows TTS";
+            }
+        }
+
+        var (processed, stretchNote) = await Task.Run(
             () => AudioTimeStretcher.ProcessWavSpeedAndSilenceWithStatus(raw, speed, leadSilenceMs, trailSilenceMs),
             ct
         );
+        string combinedNote = string.IsNullOrEmpty(prefixNote)
+            ? stretchNote
+            : (string.IsNullOrEmpty(stretchNote) ? prefixNote : $"{prefixNote} · {stretchNote}");
+        return (processed, combinedNote);
     }
 
     public async Task<byte[]> SynthesizeAsync(
