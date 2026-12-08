@@ -119,6 +119,15 @@ public sealed class AppConfig
     [JsonPropertyName("github_repo")]
     public string GitHubRepo { get; set; } = "twicl76/VoiceBalabolka";
 
+    [JsonPropertyName("voicestudio_exe_path")]
+    public string VoiceStudioExePath { get; set; } = "";
+
+    [JsonPropertyName("auto_launch_voicestudio")]
+    public bool AutoLaunchVoiceStudio { get; set; }
+
+    [JsonPropertyName("last_voicestudio_voice")]
+    public string LastVoiceStudioVoice { get; set; } = "";
+
     [JsonPropertyName("bookmarks")]
     public Dictionary<string, List<BookmarkItem>> Bookmarks { get; set; } = new();
 

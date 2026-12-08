@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.Encodings.Web;
@@ -82,7 +83,7 @@ public partial class MainWindow : Window
         ApplyConfigToUi();
         _isInitializing = false;
 
-        _ = LoadVoicesAsync(silent: true);
+        _ = InitializeVoiceStudioAsync();
         LblAppTitle.Text = $"{AppVersion.DisplayName} — VoiceStudio TTS";
         RestoreLastDocument();
         Loaded += (_, _) => _ = UpdateManager.CheckForUpdateOnStartupAsync(this, _config.GitHubRepo);
@@ -113,7 +114,13 @@ public partial class MainWindow : Window
             _config.ApiKey = TxtApiKey.Text.Trim();
             _config.Model = TxtModel.Text.Trim();
             if (CmbVoice.SelectedValue is string vid && !string.IsNullOrEmpty(vid))
+            {
                 _config.Voice = vid;
+                if (!IsFallbackVoiceId(vid))
+                    _config.LastVoiceStudioVoice = vid;
+            }
+            _config.VoiceStudioExePath = TxtVoiceStudioPath.Text.Trim();
+            _config.AutoLaunchVoiceStudio = ChkAutoLaunchVoiceStudio.IsChecked == true;
             _config.Speed = ParseDouble(TxtSpeed.Text, 1.0, 0.5, 5.0);
             _config.Volume = (int)Math.Round(SliderVolume.Value);
             _config.SentencePauseMs = ParseInt(TxtSentencePause.Text, 200, 0, 5000);
@@ -185,6 +192,8 @@ public partial class MainWindow : Window
         Topmost = _config.Topmost;
         ChkTopmost.IsChecked = _config.Topmost;
         TxtGitHubRepo.Text = _config.GitHubRepo;
+        TxtVoiceStudioPath.Text = _config.VoiceStudioExePath;
+        ChkAutoLaunchVoiceStudio.IsChecked = _config.AutoLaunchVoiceStudio;
 
         _ruleCollection.Clear();
         foreach (var r in _rulesEngine.Rules)
@@ -401,7 +410,58 @@ public partial class MainWindow : Window
         LblCounter.Text = Lang.Get("Fmt_Counter", cur, _segments.Count);
     }
 
-    private async Task LoadVoicesAsync(bool silent = false)
+    private static bool IsFallbackVoiceId(string? id)
+        => !string.IsNullOrEmpty(id)
+           && (id.StartsWith("win:", StringComparison.Ordinal) || id.StartsWith("edge:", StringComparison.Ordinal));
+
+    private async Task InitializeVoiceStudioAsync()
+    {
+        if (await LoadVoicesAsync(silent: true))
+            return;
+
+        if (_config.AutoLaunchVoiceStudio && !string.IsNullOrWhiteSpace(_config.VoiceStudioExePath))
+        {
+            await LaunchVoiceStudioAndLoadAsync(showErrorDialog: false);
+        }
+    }
+
+    private async Task LaunchVoiceStudioAndLoadAsync(bool showErrorDialog)
+    {
+        var exePath = TxtVoiceStudioPath.Text.Trim();
+        if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath))
+        {
+            if (showErrorDialog)
+                MessageBox.Show("VoiceStudio 실행 파일 경로를 먼저 지정해 주세요.", Lang.Get("Msg_Info"), MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            LblStatus.Text = "VoiceStudio 실행 중... 연결 대기 중";
+            var psi = new ProcessStartInfo
+            {
+                FileName = exePath,
+                WorkingDirectory = Path.GetDirectoryName(exePath) ?? "",
+                UseShellExecute = true,
+                WindowStyle = ProcessWindowStyle.Minimized
+            };
+            Process.Start(psi);
+
+            for (int i = 0; i < 20; i++)
+            {
+                await Task.Delay(1000);
+                if (await LoadVoicesAsync(silent: true))
+                    return;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (showErrorDialog)
+                MessageBox.Show($"VoiceStudio 실행 실패: {ex.Message}", Lang.Get("Msg_Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async Task<bool> LoadVoicesAsync(bool silent = false)
     {
         try
         {
@@ -410,17 +470,23 @@ public partial class MainWindow : Window
             var voices = await _client.FetchVoicesAsync();
             voices.AddRange(FallbackTts.GetAvailableFallbackVoices());
 
-            var prevId = (CmbVoice.SelectedValue as string) ?? _config.Voice;
+            var currentId = CmbVoice.SelectedValue as string;
+            var preferredId = !IsFallbackVoiceId(currentId) ? currentId
+                : (!string.IsNullOrWhiteSpace(_config.LastVoiceStudioVoice) ? _config.LastVoiceStudioVoice : _config.Voice);
+
             CmbVoice.ItemsSource = voices;
 
             if (voices.Count > 0)
             {
-                var match = voices.FirstOrDefault(v => v.Id == prevId)
-                    ?? voices.FirstOrDefault(v => v.Name == prevId)
+                var match = voices.FirstOrDefault(v => v.Id == preferredId)
+                    ?? voices.FirstOrDefault(v => v.Name == preferredId)
                     ?? voices[0];
                 CmbVoice.SelectedValue = match.Id;
+                if (!IsFallbackVoiceId(match.Id))
+                    _config.LastVoiceStudioVoice = match.Id;
                 LblStatus.Text = Lang.Get("Status_LoadedVoices", voices.Count);
             }
+            return true;
         }
         catch
         {
@@ -437,6 +503,7 @@ public partial class MainWindow : Window
             LblStatus.Text = "VoiceStudio 미연결 → Windows / Edge TTS 사용 가능";
             if (!silent)
                 MessageBox.Show("VoiceStudio에 연결할 수 없어 Windows / Edge TTS 폴백 목록을 불러왔습니다.", Lang.Get("Msg_Info"), MessageBoxButton.OK, MessageBoxImage.Information);
+            return false;
         }
     }
 
@@ -828,9 +895,45 @@ public partial class MainWindow : Window
 
     private async void BtnLoadVoices_Click(object sender, RoutedEventArgs e) => await LoadVoicesAsync(silent: false);
 
+    private void BtnBrowseVoiceStudio_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "VoiceStudio 실행 파일 선택",
+            Filter = "실행 파일 (*.exe;*.bat;*.cmd;*.lnk)|*.exe;*.bat;*.cmd;*.lnk|모든 파일 (*.*)|*.*"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            TxtVoiceStudioPath.Text = dlg.FileName;
+            SaveConfig();
+        }
+    }
+
+    private void ChkAutoLaunchVoiceStudio_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_isInitializing) SaveConfig();
+    }
+
+    private async void BtnSaveEnvAndLaunch_Click(object sender, RoutedEventArgs e)
+    {
+        SaveConfig();
+        if (await LoadVoicesAsync(silent: true))
+        {
+            LblStatus.Text = "환경 저장 완료 (VoiceStudio 연결됨)";
+            return;
+        }
+        await LaunchVoiceStudioAndLoadAsync(showErrorDialog: true);
+    }
+
     private void CmbVoice_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_isInitializing) ClearCache();
+        if (!_isInitializing)
+        {
+            ClearCache();
+            if (CmbVoice.SelectedValue is string vid && !IsFallbackVoiceId(vid))
+                _config.LastVoiceStudioVoice = vid;
+            SaveConfig();
+        }
     }
 
     private void CmbLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e)

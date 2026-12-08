@@ -276,6 +276,8 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
 
                                     <Label Grid.Row="0" Grid.Column="0" Content="{svc:Lang Lbl_ServerUrl}"/>
@@ -292,6 +294,19 @@
                                     <ComboBox x:Name="CmbVoice" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,2"
                                               DisplayMemberPath="DisplayLabel" SelectedValuePath="Id"
                                               SelectionChanged="CmbVoice_SelectionChanged"/>
+
+                                    <Label Grid.Row="4" Grid.Column="0" Content="실행 파일"/>
+                                    <TextBox x:Name="TxtVoiceStudioPath" Grid.Row="4" Grid.Column="1" Margin="0,2"
+                                             ToolTip="VoiceStudio 실행 파일(.exe, .bat, .cmd, .lnk) 경로"/>
+                                    <Button x:Name="BtnBrowseVoiceStudio" Grid.Row="4" Grid.Column="2" Content="찾아보기"
+                                            Click="BtnBrowseVoiceStudio_Click"/>
+
+                                    <CheckBox x:Name="ChkAutoLaunchVoiceStudio" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
+                                              Content="시작 시 VoiceStudio 자동 실행" VerticalAlignment="Center" Margin="2,4,0,2"
+                                              Checked="ChkAutoLaunchVoiceStudio_Changed" Unchecked="ChkAutoLaunchVoiceStudio_Changed"/>
+                                    <Button x:Name="BtnSaveEnvAndLaunch" Grid.Row="5" Grid.Column="2" Content="환경 저장"
+                                            ToolTip="현재 VoiceStudio 경로 및 설정을 저장하고 미실행 시 바로 실행합니다."
+                                            Click="BtnSaveEnvAndLaunch_Click"/>
                                 </Grid>
                             </GroupBox>
 
