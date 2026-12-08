@@ -1,6 +1,6 @@
 # VoiceBalabolka (V100a)
 
-[English README](README.en.md)
+[English README](https://github.com/twicl76/VoiceBalabolka/blob/main/RELEASE_NOTES.en.md)
 
 VoiceStudio(`http://127.0.0.1:3900`)와 연동하는 Windows 전용 TTS 데스크톱 리더(C# / .NET 10 WPF)입니다.
 
