@@ -1,0 +1,455 @@
+<Window x:Class="VoiceBalabolka.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:VoiceBalabolka.Services"
+        Title="VoiceBalabolka — VoiceStudio TTS Desktop Reader (.NET 10)"
+        Icon="pack://application:,,,/VoiceBalabolka.ico"
+        Width="1280" Height="820" MinWidth="960" MinHeight="620"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip"
+        Background="Transparent"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+<Style TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ControlBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ControlTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushTheme}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource ControlBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ControlTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushTheme}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource ControlTextBrush}"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#111827"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushTheme}"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="{DynamicResource ControlBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ControlTextBrush}"/>
+        </Style>
+
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#111827"/>
+        </Style>
+
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="{DynamicResource PanelTextBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource PanelTextBrush}"/>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource PanelTextBrush}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="GroupBox">
+            <Setter Property="Foreground" Value="{DynamicResource PanelTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushTheme}"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+    </Window.Resources>
+
+    <Border BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1" CornerRadius="6" Background="{DynamicResource AppBgBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="34"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Custom Titlebar (Transparency + Always on Top + Window Controls) -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}"
+                BorderThickness="0,0,0,1" CornerRadius="6,6,0,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid Margin="10,0,6,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="LblAppTitle" Grid.Column="0" Text="VoiceBalabolka — VoiceStudio TTS" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Foreground="{DynamicResource PanelTextBrush}"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{svc:Lang Lbl_Opacity}" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource PanelTextBrush}"/>
+                    <Slider x:Name="SliderOpacity" Minimum="20" Maximum="100" Value="100" Width="85" VerticalAlignment="Center"
+                            IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="SliderOpacity_ValueChanged"/>
+                    <TextBlock x:Name="LblOpacityPct" Text="100%" Width="38" VerticalAlignment="Center" Margin="4,0,8,0" Foreground="{DynamicResource PanelTextBrush}"/>
+
+                    <CheckBox x:Name="ChkTopmost" Content="{svc:Lang Lbl_Topmost}" ToolTip="{svc:Lang Tip_Topmost}"
+                              Foreground="{DynamicResource PanelTextBrush}" Margin="2,0,10,0"
+                              Checked="ChkTopmost_Changed" Unchecked="ChkTopmost_Changed"/>
+
+                    <Button Content="─" Width="30" Height="24" Padding="0" Click="BtnMinimize_Click"/>
+                    <Button x:Name="BtnMaxRestore" Content="□" Width="30" Height="24" Padding="0" Click="BtnMaxRestore_Click"/>
+                    <Button Content="✕" Width="30" Height="24" Padding="0" Click="BtnClose_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 1: Main Toolbar -->
+        <Border Grid.Row="1" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,0,1" Padding="6,4">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="BtnOpenFile" Content="{svc:Lang Btn_OpenFile}" Click="BtnOpenFile_Click"/>
+                <Label Content="{svc:Lang Lbl_Encoding}" Margin="4,0,0,0"/>
+                <ComboBox x:Name="CmbEncoding" Width="95" SelectionChanged="CmbEncoding_SelectionChanged">
+                    <ComboBoxItem Content="{svc:Lang Enc_Auto}" Tag="auto" IsSelected="True"/>
+                    <ComboBoxItem Content="UTF-8" Tag="utf-8"/>
+                    <ComboBoxItem Content="CP949" Tag="cp949"/>
+                    <ComboBoxItem Content="EUC-KR" Tag="euc-kr"/>
+                    <ComboBoxItem Content="UTF-16" Tag="utf-16"/>
+                </ComboBox>
+
+                <Rectangle Width="1" Fill="{DynamicResource BorderBrushTheme}" Margin="8,3"/>
+
+                <Button x:Name="BtnPrev" Content="{svc:Lang Btn_Prev}" Click="BtnPrev_Click"/>
+                <Button x:Name="BtnPlayStop" Content="{svc:Lang Btn_Play}" Click="BtnPlayStop_Click" FontWeight="SemiBold"/>
+                <Button x:Name="BtnStop" Content="{svc:Lang Btn_Stop}" Click="BtnStop_Click"/>
+                <Button x:Name="BtnNext" Content="{svc:Lang Btn_Next}" Click="BtnNext_Click"/>
+
+                <Rectangle Width="1" Fill="{DynamicResource BorderBrushTheme}" Margin="8,3"/>
+
+                <Label Content="{svc:Lang Lbl_Speed}"/>
+                <TextBox x:Name="TxtSpeed" Width="52" Text="1.00" VerticalContentAlignment="Center" LostFocus="TxtSpeed_Changed"/>
+                <Button Content="▼" Width="24" Padding="0" Click="BtnSpeedDown_Click"/>
+                <Button Content="▲" Width="24" Padding="0" Click="BtnSpeedUp_Click"/>
+
+                <Label Content="{svc:Lang Lbl_SentencePause}" Margin="6,0,0,0"/>
+                <TextBox x:Name="TxtSentencePause" Width="54" Text="200" VerticalContentAlignment="Center" LostFocus="TxtPause_Changed"/>
+
+                <Label Content="{svc:Lang Lbl_ParagraphPause}" Margin="6,0,0,0"/>
+                <TextBox x:Name="TxtParagraphPause" Width="54" Text="200" VerticalContentAlignment="Center" LostFocus="TxtPause_Changed"/>
+            </WrapPanel>
+        </Border>
+
+        <!-- Row 2: Volume, Clipboard & Panel Toggle -->
+        <Border Grid.Row="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,0,1" Padding="8,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Label Content="{svc:Lang Lbl_Volume}"/>
+                    <Slider x:Name="SliderVolume" Minimum="0" Maximum="100" Value="100" Width="130" VerticalAlignment="Center"
+                            IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="SliderVolume_ValueChanged"/>
+                    <TextBlock x:Name="LblVolumePct" Text="100%" Width="42" VerticalAlignment="Center" Margin="6,0,12,0"/>
+                    <CheckBox x:Name="ChkClipboard" Content="{svc:Lang Chk_Clipboard}" Checked="ChkClipboard_Changed" Unchecked="ChkClipboard_Changed"/>
+                </StackPanel>
+                <Button x:Name="BtnTogglePanel" Grid.Column="1" Content="{svc:Lang Btn_CollapsePanel}" Click="BtnTogglePanel_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- Row 3: Main Split Content -->
+        <Grid Grid.Row="3" Margin="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.1*" MinWidth="460"/>
+                <ColumnDefinition x:Name="ColSplitter" Width="8"/>
+                <ColumnDefinition x:Name="ColRightPanel" Width="1.1*" MinWidth="340"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Reader Pane -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="LblFileTitle" Grid.Column="0" Text="{svc:Lang Lbl_NoFile}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBox x:Name="TxtSearch" Grid.Column="1" Width="180" Margin="6,0,2,0"
+                             ToolTip="{svc:Lang Tip_Search}" KeyDown="TxtSearch_KeyDown"/>
+                    <Button x:Name="BtnSearchPrev" Grid.Column="2" Content="▲" Width="28" Click="BtnSearchPrev_Click"/>
+                    <Button x:Name="BtnSearchNext" Grid.Column="3" Content="▼" Width="28" Click="BtnSearchNext_Click"/>
+                    <Button x:Name="BtnEditText" Grid.Column="4" Content="{svc:Lang Btn_EditText}" Margin="6,0,0,0" Click="BtnEditText_Click"/>
+                </Grid>
+
+                <ListBox x:Name="ListSegments" Grid.Row="1"
+                         Background="{DynamicResource PanelBgBrush}"
+                         Foreground="{DynamicResource PanelTextBrush}"
+                         BorderBrush="{DynamicResource BorderBrushTheme}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling"
+                         MouseDoubleClick="ListSegments_MouseDoubleClick"
+                         SelectionChanged="ListSegments_SelectionChanged"
+                         SizeChanged="ListSegments_SizeChanged">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="{DynamicResource PanelTextBrush}"/>
+                            <Setter Property="Padding" Value="8,4"/>
+                            <Setter Property="Margin" Value="2,1"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd"
+                                                Background="{TemplateBinding Background}"
+                                                Padding="{TemplateBinding Padding}"
+                                                CornerRadius="4"
+                                                SnapsToDevicePixels="True">
+                                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayText}"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                       TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Grid Grid.Row="2" Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="BtnPagePrev" Grid.Column="0" Content="{svc:Lang Btn_PagePrev}" Click="BtnPagePrev_Click"/>
+                    <TextBlock x:Name="LblPageInfo" Grid.Column="1" Text="1 / 1"
+                               Foreground="{DynamicResource TextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Button x:Name="BtnPageNext" Grid.Column="2" Content="{svc:Lang Btn_PageNext}" Click="BtnPageNext_Click"/>
+                </Grid>
+            </Grid>
+
+            <GridSplitter x:Name="MainSplitter" Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
+
+            <!-- Right Tabs Pane -->
+            <TabControl x:Name="RightTabs" Grid.Column="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource BorderBrushTheme}">
+                <!-- Tab 1: 음성/화면 -->
+                <TabItem Header="{svc:Lang Tab_VoiceDisplay}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                        <StackPanel>
+                            <GroupBox Header="{svc:Lang Grp_VoiceStudio}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="85"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Label Grid.Row="0" Grid.Column="0" Content="{svc:Lang Lbl_ServerUrl}"/>
+                                    <TextBox x:Name="TxtServerUrl" Grid.Row="0" Grid.Column="1" Text="http://127.0.0.1:3900" Margin="0,2"/>
+                                    <Button x:Name="BtnLoadVoices" Grid.Row="0" Grid.Column="2" Content="{svc:Lang Btn_LoadVoices}" Click="BtnLoadVoices_Click"/>
+
+                                    <Label Grid.Row="1" Grid.Column="0" Content="{svc:Lang Lbl_ApiKey}"/>
+                                    <TextBox x:Name="TxtApiKey" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,2" ToolTip="{svc:Lang Tip_ApiKey}"/>
+
+                                    <Label Grid.Row="2" Grid.Column="0" Content="{svc:Lang Lbl_Model}"/>
+                                    <TextBox x:Name="TxtModel" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="omnivoice" Margin="0,2"/>
+
+                                    <Label Grid.Row="3" Grid.Column="0" Content="{svc:Lang Lbl_Voice}"/>
+                                    <ComboBox x:Name="CmbVoice" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,2"
+                                              DisplayMemberPath="DisplayLabel" SelectedValuePath="Id"
+                                              SelectionChanged="CmbVoice_SelectionChanged"/>
+                                </Grid>
+                            </GroupBox>
+
+                            <GroupBox Header="{svc:Lang Grp_AntiClip}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Label Grid.Row="0" Grid.Column="0" Content="{svc:Lang Lbl_LeadSilence}"/>
+                                    <TextBox x:Name="TxtLeadSilence" Grid.Row="0" Grid.Column="1" Text="40" Margin="0,2" LostFocus="TxtCacheParam_Changed"/>
+
+                                    <Label Grid.Row="1" Grid.Column="0" Content="{svc:Lang Lbl_MinMerge}"/>
+                                    <TextBox x:Name="TxtMinMerge" Grid.Row="1" Grid.Column="1" Text="16" Margin="0,2" LostFocus="TxtResplit_Changed"/>
+
+                                    <Label Grid.Row="2" Grid.Column="0" Content="{svc:Lang Lbl_MaxSeg}"/>
+                                    <TextBox x:Name="TxtMaxSeg" Grid.Row="2" Grid.Column="1" Text="90" Margin="0,2" LostFocus="TxtResplit_Changed"/>
+
+                                    <Label Grid.Row="3" Grid.Column="0" Content="{svc:Lang Lbl_Prefetch}"/>
+                                    <TextBox x:Name="TxtPrefetch" Grid.Row="3" Grid.Column="1" Text="2" Margin="0,2"/>
+                                </Grid>
+                            </GroupBox>
+
+                            <GroupBox Header="{svc:Lang Grp_Display}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="85"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Label Grid.Row="0" Grid.Column="0" Content="{svc:Lang Lbl_Language}"/>
+                                    <ComboBox x:Name="CmbLanguage" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,2"
+                                              DisplayMemberPath="DisplayName" SelectedValuePath="Code"
+                                              SelectionChanged="CmbLanguage_SelectionChanged"/>
+
+                                    <Label Grid.Row="1" Grid.Column="0" Content="{svc:Lang Lbl_Theme}"/>
+                                    <ComboBox x:Name="CmbTheme" Grid.Row="1" Grid.Column="1" Margin="0,2" SelectionChanged="CmbTheme_SelectionChanged"/>
+                                    <Button x:Name="BtnThemeEditor" Grid.Row="1" Grid.Column="2" Content="{svc:Lang Btn_ThemeEditor}" Click="BtnThemeEditor_Click"/>
+
+                                    <Label Grid.Row="2" Grid.Column="0" Content="{svc:Lang Lbl_FontSize}"/>
+                                    <TextBox x:Name="TxtFontSize" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="13" Margin="0,2" LostFocus="TxtFontSize_Changed"/>
+
+                                    <Label Grid.Row="3" Grid.Column="0" Content="{svc:Lang Lbl_GitHubRepo}"/>
+                                    <TextBox x:Name="TxtGitHubRepo" Grid.Row="3" Grid.Column="1" Margin="0,2" ToolTip="{svc:Lang Tip_GitHubRepo}"/>
+                                    <Button x:Name="BtnCheckUpdate" Grid.Row="3" Grid.Column="2" Content="{svc:Lang Btn_CheckUpdate}" Click="BtnCheckUpdate_Click"/>
+                                </Grid>
+                            </GroupBox>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Tab 2: 책갈피 -->
+                <TabItem Header="{svc:Lang Tab_Bookmarks}">
+                    <Grid Margin="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ListBox x:Name="ListBookmarks" Grid.Row="0"
+                                 Background="{DynamicResource ControlBgBrush}"
+                                 Foreground="{DynamicResource ControlTextBrush}"
+                                 BorderBrush="{DynamicResource BorderBrushTheme}"
+                                 MouseDoubleClick="ListBookmarks_MouseDoubleClick"/>
+                        <Button x:Name="BtnAddBookmark" Grid.Row="1" Content="{svc:Lang Btn_AddBookmark}" Margin="0,6,0,2" Click="BtnAddBookmark_Click"/>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal">
+                            <Button Content="{svc:Lang Btn_JumpBookmark}" Click="BtnJumpBookmark_Click"/>
+                            <Button Content="{svc:Lang Btn_Delete}" Click="BtnDeleteBookmark_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- Tab 3: 발음 사전 -->
+                <TabItem Header="{svc:Lang Tab_Rules}">
+                    <Grid Margin="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="{svc:Lang Lbl_RulesDesc}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                        <DataGrid x:Name="GridRules" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False"
+                                  Background="{DynamicResource ControlBgBrush}"
+                                  RowBackground="{DynamicResource ControlBgBrush}"
+                                  Foreground="{DynamicResource ControlTextBrush}"
+                                  BorderBrush="{DynamicResource BorderBrushTheme}"
+                                  GridLinesVisibility="Horizontal"
+                                  HorizontalGridLinesBrush="{DynamicResource BorderBrushTheme}"
+                                  CellEditEnding="GridRules_CellEditEnding">
+                            <DataGrid.ColumnHeaderStyle>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource PanelBgBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource PanelTextBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushTheme}"/>
+                                    <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                    <Setter Property="Padding" Value="6,4"/>
+                                </Style>
+                            </DataGrid.ColumnHeaderStyle>
+                            <DataGrid.CellStyle>
+                                <Style TargetType="DataGridCell">
+                                    <Setter Property="Foreground" Value="{DynamicResource ControlTextBrush}"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Style>
+                            </DataGrid.CellStyle>
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Header="{svc:Lang Col_Enabled}" Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" Width="44"/>
+                                <DataGridTextColumn Header="{svc:Lang Col_Find}" Binding="{Binding Find, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                                <DataGridTextColumn Header="{svc:Lang Col_Replace}" Binding="{Binding Replace, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                                <DataGridCheckBoxColumn Header="{svc:Lang Col_Regex}" Binding="{Binding IsRegex, UpdateSourceTrigger=PropertyChanged}" Width="52"/>
+                                <DataGridCheckBoxColumn Header="{svc:Lang Col_Case}" Binding="{Binding CaseSensitive, UpdateSourceTrigger=PropertyChanged}" Width="64"/>
+                                <DataGridCheckBoxColumn Header="{svc:Lang Col_WholeWord}" Binding="{Binding WholeWord, UpdateSourceTrigger=PropertyChanged}" Width="64"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <WrapPanel Grid.Row="2" Margin="0,6,0,0">
+                            <Button Content="{svc:Lang Btn_AddRule}" Click="BtnAddRule_Click"/>
+                            <Button Content="{svc:Lang Btn_DeleteRule}" Click="BtnDeleteRule_Click"/>
+                            <Button Content="{svc:Lang Btn_Import}" Click="BtnImportRules_Click"/>
+                            <Button Content="{svc:Lang Btn_Export}" Click="BtnExportRules_Click"/>
+                        </WrapPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- Tab 4: 일괄 저장 -->
+                <TabItem Header="{svc:Lang Tab_BatchExport}">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="{svc:Lang Lbl_BatchDesc}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                        <CheckBox x:Name="ChkExportSubs" Content="{svc:Lang Chk_ExportSubs}" IsChecked="True" Margin="0,0,0,10"/>
+                        <Button x:Name="BtnExportAudio" Content="{svc:Lang Btn_StartExport}" Click="BtnExportAudio_Click" Margin="0,0,0,10"/>
+                        <ProgressBar x:Name="ProgressExport" Height="18" Minimum="0" Maximum="100" Value="0" Margin="0,0,0,6"/>
+                        <TextBlock x:Name="LblExportStatus" Text="{svc:Lang Status_Wait}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <!-- Row 4: Status Bar -->
+        <StatusBar Grid.Row="4" Background="{DynamicResource PanelBgBrush}" Foreground="{DynamicResource PanelTextBrush}">
+            <StatusBarItem HorizontalAlignment="Left">
+                <TextBlock x:Name="LblStatus" Text="{svc:Lang Status_Ready}" Foreground="{DynamicResource PanelTextBrush}"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock x:Name="LblCounter" Text="0 / 0" Foreground="{DynamicResource PanelTextBrush}"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+    </Border>
+</Window>

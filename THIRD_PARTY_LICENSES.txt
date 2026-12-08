@@ -1,0 +1,18 @@
+VoiceBalabolka Third-Party Open Source Licenses
+===============================================
+
+This software uses the following open-source packages:
+
+1. PdfPig (0.1.14)
+   - Repository: https://github.com/UglyToad/PdfPig
+   - License: Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+2. System.Speech (10.0.0)
+   - Package: https://www.nuget.org/packages/System.Speech/10.0.0
+   - License: MIT License (https://opensource.org/licenses/MIT)
+
+3. .NET 10 / WPF (.NET Foundation)
+   - License: MIT License
+
+4. FFmpeg (Optional external CLI, NOT bundled in this distribution)
+   - If installed separately on PATH by the user, subject to FFmpeg's own LGPL v2.1+ / GPL license terms.

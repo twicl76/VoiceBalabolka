@@ -1,0 +1,58 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>VoiceBalabolka</AssemblyName>
+    <RootNamespace>VoiceBalabolka</RootNamespace>
+    <AssemblyTitle>VoiceBalabolka</AssemblyTitle>
+    <Product>VoiceBalabolka</Product>
+    <Description>VoiceStudio TTS Desktop Reader</Description>
+    <Copyright>Copyright (c) 2026 VoiceBalabolka</Copyright>
+    <Version>1.0.0</Version>
+    <InformationalVersion>V100</InformationalVersion>
+    <ApplicationIcon>VoiceBalabolka.ico</ApplicationIcon>
+    <DebugType>portable</DebugType>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PdfPig" Version="0.1.14" />
+    <PackageReference Include="System.Speech" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="VoiceBalabolka.ico" />
+    <EmbeddedResource Include="Languages\*.json">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      <WithCulture>false</WithCulture>
+    </EmbeddedResource>
+    <EmbeddedResource Include="theme\*.xaml">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="release\**" />
+    <EmbeddedResource Remove="release\**" />
+    <None Remove="release\**" />
+    <Page Remove="release\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="VoiceBalabolka.iss" />
+    <None Remove="보아스발라로카아이콘시안.png" />
+  </ItemGroup>
+
+</Project>
