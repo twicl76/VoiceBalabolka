@@ -51,6 +51,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="VER.txt" />
     <None Remove="VoiceBalabolka.iss" />
     <None Remove="보아스발라로카아이콘시안.png" />
   </ItemGroup>
