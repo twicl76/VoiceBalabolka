@@ -28,5 +28,5 @@ A Windows desktop TTS reader built with C# and `.NET 10 WPF` that connects to Vo
 
 ## Release Info
 - **Release Archive:** `VoiceBalabolkaV100a.zip`
-- **SHA-256 (`VoiceBalabolkaV100a.zip`):** `0a06c9646b8bc2f1ed50e450fb4b1215847bf72c9c34150706ce5a3afd608865`
-- **VirusTotal Report:** https://www.virustotal.com/gui/file/0a06c9646b8bc2f1ed50e450fb4b1215847bf72c9c34150706ce5a3afd608865
+- **SHA-256 (`VoiceBalabolkaV100a.zip`):** `b3e35e7433dee1b9c18262e2dbf684296f7c81f08df04d48bd6db009f2eba29e`
+- **VirusTotal Report:** https://www.virustotal.com/gui/file/b3e35e7433dee1b9c18262e2dbf684296f7c81f08df04d48bd6db009f2eba29e

@@ -17,8 +17,8 @@ First official release of **VoiceBalabolka**, a Windows desktop TTS reader built
 
 ### Release Info
 - **Release Archive:** `VoiceBalabolkaV100a.zip`
-- **SHA-256:** `0a06c9646b8bc2f1ed50e450fb4b1215847bf72c9c34150706ce5a3afd608865`
-- **VirusTotal:** https://www.virustotal.com/gui/file/0a06c9646b8bc2f1ed50e450fb4b1215847bf72c9c34150706ce5a3afd608865
+- **SHA-256:** `b3e35e7433dee1b9c18262e2dbf684296f7c81f08df04d48bd6db009f2eba29e`
+- **VirusTotal:** https://www.virustotal.com/gui/file/b3e35e7433dee1b9c18262e2dbf684296f7c81f08df04d48bd6db009f2eba29e
 
 ### Quick Start
 - Extract `VoiceBalabolkaV100a.zip` and run `VoiceBalabolka.exe` (requires `.NET 10 Desktop Runtime`).
