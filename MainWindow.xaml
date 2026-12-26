@@ -194,7 +194,14 @@
                     <Button x:Name="BtnEditText" Grid.Column="4" Content="{svc:Lang Btn_EditText}" Margin="6,0,0,0" Click="BtnEditText_Click"/>
                 </Grid>
 
-                <ListBox x:Name="ListSegments" Grid.Row="1"
+                <Grid x:Name="ReaderDropArea" Grid.Row="1"
+                      AllowDrop="True"
+                      PreviewDragEnter="ReaderArea_PreviewDragEnter"
+                      PreviewDragOver="ReaderArea_PreviewDragOver"
+                      DragLeave="ReaderArea_DragLeave"
+                      PreviewDrop="ReaderArea_PreviewDrop">
+                <ListBox x:Name="ListSegments"
+                         AllowDrop="True"
                          Background="{DynamicResource PanelBgBrush}"
                          Foreground="{DynamicResource PanelTextBrush}"
                          BorderBrush="{DynamicResource BorderBrushTheme}"
@@ -241,6 +248,22 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                <Border x:Name="DropOverlay"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False"
+                        Background="#CC0F172A"
+                        BorderBrush="{DynamicResource AccentBrush}"
+                        BorderThickness="2"
+                        CornerRadius="4"
+                        Margin="1">
+                    <TextBlock Text="문서를 여기에 놓아 열기 (.txt, .epub, .docx, .pdf)"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+                </Grid>
 
                 <Grid Grid.Row="2" Margin="0,6,0,0">
                     <Grid.ColumnDefinitions>

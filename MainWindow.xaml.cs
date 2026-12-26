@@ -681,6 +681,80 @@ public partial class MainWindow : Window
         }
     }
 
+    private static readonly HashSet<string> SupportedDropExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".txt", ".epub", ".docx", ".pdf", ".md", ".srt", ".lrc", ".csv", ".log"
+    };
+
+    private static string? GetDroppedDocumentPath(IDataObject data)
+    {
+        if (!data.GetDataPresent(DataFormats.FileDrop))
+            return null;
+
+        if (data.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0)
+            return null;
+
+        foreach (var file in files)
+        {
+            if (File.Exists(file) && SupportedDropExtensions.Contains(Path.GetExtension(file)))
+                return file;
+        }
+        return null;
+    }
+
+    private void ReaderArea_PreviewDragEnter(object sender, DragEventArgs e)
+    {
+        HandleReaderDrag(e);
+    }
+
+    private void ReaderArea_PreviewDragOver(object sender, DragEventArgs e)
+    {
+        HandleReaderDrag(e);
+    }
+
+    private void HandleReaderDrag(DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+            return;
+
+        if (GetDroppedDocumentPath(e.Data) is not null)
+        {
+            e.Effects = DragDropEffects.Copy;
+            DropOverlay.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            e.Effects = DragDropEffects.None;
+            DropOverlay.Visibility = Visibility.Collapsed;
+        }
+        e.Handled = true;
+    }
+
+    private void ReaderArea_DragLeave(object sender, DragEventArgs e)
+    {
+        var pos = e.GetPosition(ReaderDropArea);
+        if (pos.X <= 0 || pos.Y <= 0 || pos.X >= ReaderDropArea.ActualWidth || pos.Y >= ReaderDropArea.ActualHeight)
+            DropOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    private void ReaderArea_PreviewDrop(object sender, DragEventArgs e)
+    {
+        DropOverlay.Visibility = Visibility.Collapsed;
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop))
+            return;
+
+        var path = GetDroppedDocumentPath(e.Data);
+        if (!string.IsNullOrEmpty(path))
+        {
+            LoadDocument(path);
+        }
+        else
+        {
+            LblStatus.Text = "지원하지 않는 파일 형식입니다. (.txt, .epub, .docx, .pdf 등)";
+        }
+        e.Handled = true;
+    }
+
     private void BtnOpenFile_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFileDialog
