@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -121,6 +122,7 @@ public partial class MainWindow : Window
             }
             _config.VoiceStudioExePath = TxtVoiceStudioPath.Text.Trim();
             _config.AutoLaunchVoiceStudio = ChkAutoLaunchVoiceStudio.IsChecked == true;
+            _config.AutoNextFile = ChkAutoNextFile.IsChecked == true;
             _config.Speed = ParseDouble(TxtSpeed.Text, 1.0, 0.5, 5.0);
             _config.Volume = (int)Math.Round(SliderVolume.Value);
             _config.SentencePauseMs = ParseInt(TxtSentencePause.Text, 200, 0, 5000);
@@ -194,6 +196,7 @@ public partial class MainWindow : Window
         TxtGitHubRepo.Text = _config.GitHubRepo;
         TxtVoiceStudioPath.Text = _config.VoiceStudioExePath;
         ChkAutoLaunchVoiceStudio.IsChecked = _config.AutoLaunchVoiceStudio;
+        ChkAutoNextFile.IsChecked = _config.AutoNextFile;
 
         _ruleCollection.Clear();
         foreach (var r in _rulesEngine.Rules)
@@ -674,6 +677,19 @@ public partial class MainWindow : Window
             _currentIndex++;
             await PlayCurrentSegmentAsync();
         }
+        else if (ChkAutoNextFile.IsChecked == true && !string.IsNullOrEmpty(_currentFilePath))
+        {
+            if (TryLoadNextSequentialFile())
+            {
+                LblStatus.Text = Lang.Get("Status_AutoNextFile", Path.GetFileName(_currentFilePath), _segments.Count);
+                StartPlaybackFromCurrent();
+            }
+            else
+            {
+                StopPlayback();
+                LblStatus.Text = Lang.Get("Status_Done");
+            }
+        }
         else
         {
             StopPlayback();
@@ -750,7 +766,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            LblStatus.Text = "지원하지 않는 파일 형식입니다. (.txt, .epub, .docx, .pdf 등)";
+            LblStatus.Text = "지원하지 않는 파일 형식입니다. (.txt, .md, .epub, .docx, .pdf 등)";
         }
         e.Handled = true;
     }
@@ -759,7 +775,7 @@ public partial class MainWindow : Window
     {
         var dlg = new OpenFileDialog
         {
-            Filter = "Supported (*.txt;*.epub;*.docx;*.pdf)|*.txt;*.epub;*.docx;*.pdf|All (*.*)|*.*"
+            Filter = "Supported (*.txt;*.md;*.epub;*.docx;*.pdf)|*.txt;*.md;*.epub;*.docx;*.pdf|Markdown (*.md)|*.md|Text (*.txt)|*.txt|All (*.*)|*.*"
         };
         if (dlg.ShowDialog() == true)
             LoadDocument(dlg.FileName);
@@ -825,6 +841,123 @@ public partial class MainWindow : Window
     {
         if (LblVolumePct is not null)
             LblVolumePct.Text = $"{(int)Math.Round(e.NewValue)}%";
+    }
+
+    private void ChkAutoNextFile_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_isInitializing)
+            SaveConfig();
+    }
+
+    private bool TryLoadNextSequentialFile()
+    {
+        var candidate = _currentFilePath;
+        while (true)
+        {
+            var nextPath = FindNextSequentialFile(candidate);
+            if (string.IsNullOrEmpty(nextPath))
+                return false;
+
+            try
+            {
+                var enc = GetSelectedTag(CmbEncoding, "auto");
+                var (text, detected) = DocLoader.LoadDocumentFile(nextPath, enc);
+                int minMerge = ParseInt(TxtMinMerge.Text, 16, 0, 100);
+                int maxSeg = ParseInt(TxtMaxSeg.Text, 90, 30, 500);
+                var nextSegments = DocLoader.SplitIntoSegments(text, minMerge, maxSeg);
+                if (nextSegments.Count == 0)
+                {
+                    candidate = nextPath;
+                    continue;
+                }
+
+                _rawText = text;
+                _currentFilePath = nextPath;
+                LblFileTitle.Text = $"{Path.GetFileName(nextPath)} ({detected})";
+                ResplitDocument(0);
+                RefreshBookmarkList();
+                SaveConfig();
+                return true;
+            }
+            catch
+            {
+                candidate = nextPath;
+            }
+        }
+    }
+
+    private static string? FindNextSequentialFile(string currentFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(currentFilePath))
+            return null;
+
+        var dir = Path.GetDirectoryName(currentFilePath);
+        if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
+            return null;
+
+        var ext = Path.GetExtension(currentFilePath);
+        var files = Directory.EnumerateFiles(dir)
+            .Where(f => string.Equals(Path.GetExtension(f), ext, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(f => Path.GetFileName(f), NaturalFileNameComparer.Instance)
+            .ToList();
+
+        var fullCurrent = Path.GetFullPath(currentFilePath);
+        int idx = files.FindIndex(f => string.Equals(Path.GetFullPath(f), fullCurrent, StringComparison.OrdinalIgnoreCase));
+        if (idx >= 0 && idx + 1 < files.Count)
+            return files[idx + 1];
+
+        return null;
+    }
+
+    private sealed class NaturalFileNameComparer : IComparer<string>
+    {
+        public static readonly NaturalFileNameComparer Instance = new();
+        private static readonly Regex ChunkRegex = new(@"(\d+)", RegexOptions.Compiled);
+
+        public int Compare(string? x, string? y)
+        {
+            if (ReferenceEquals(x, y)) return 0;
+            if (x is null) return -1;
+            if (y is null) return 1;
+
+            var xParts = ChunkRegex.Split(x);
+            var yParts = ChunkRegex.Split(y);
+            int len = Math.Min(xParts.Length, yParts.Length);
+
+            for (int i = 0; i < len; i++)
+            {
+                var xp = xParts[i];
+                var yp = yParts[i];
+                if (xp == yp) continue;
+
+                bool xIsNum = xp.Length > 0 && char.IsDigit(xp[0]);
+                bool yIsNum = yp.Length > 0 && char.IsDigit(yp[0]);
+
+                if (xIsNum && yIsNum)
+                {
+                    var xTrim = xp.TrimStart('0');
+                    var yTrim = yp.TrimStart('0');
+                    if (xTrim.Length != yTrim.Length)
+                        return xTrim.Length.CompareTo(yTrim.Length);
+
+                    int numCmp = string.CompareOrdinal(xTrim, yTrim);
+                    if (numCmp != 0)
+                        return numCmp;
+
+                    int padCmp = xp.Length.CompareTo(yp.Length);
+                    if (padCmp != 0)
+                        return padCmp;
+                }
+                else
+                {
+                    int strCmp = string.Compare(xp, yp, StringComparison.OrdinalIgnoreCase);
+                    if (strCmp != 0)
+                        return strCmp;
+                }
+            }
+
+            return xParts.Length.CompareTo(yParts.Length);
+        }
     }
 
     private void ChkClipboard_Changed(object sender, RoutedEventArgs e)

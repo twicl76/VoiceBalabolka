@@ -105,5 +105,8 @@
   "Update_UpToDate": "현재 최신 버전({0})을 사용 중입니다.",
   "Update_CheckFailed": "업데이트 확인에 실패했습니다:\n{0}",
   "Update_DownloadFailed": "업데이트 다운로드에 실패했습니다:\n{0}",
-  "Update_RepoNotSet": "GitHub 저장소(owner/repo)가 설정되지 않았습니다."
+  "Update_RepoNotSet": "GitHub 저장소(owner/repo)가 설정되지 않았습니다.",
+  "Chk_AutoNextFile": "다음 파일 연속 읽기",
+  "Tip_AutoNextFile": "현재 파일 재생이 끝나면 같은 폴더의 같은 확장자 다음 파일을 자동으로 열어 연속 재생합니다.",
+  "Status_AutoNextFile": "연속 읽기: {0} ({1}문장)"
 }

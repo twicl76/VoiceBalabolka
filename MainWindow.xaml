@@ -155,6 +155,7 @@
                             IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="SliderVolume_ValueChanged"/>
                     <TextBlock x:Name="LblVolumePct" Text="100%" Width="42" VerticalAlignment="Center" Margin="6,0,12,0"/>
                     <CheckBox x:Name="ChkClipboard" Content="{svc:Lang Chk_Clipboard}" Checked="ChkClipboard_Changed" Unchecked="ChkClipboard_Changed"/>
+                    <CheckBox x:Name="ChkAutoNextFile" Content="{svc:Lang Chk_AutoNextFile}" ToolTip="{svc:Lang Tip_AutoNextFile}" Margin="14,0,0,0" Checked="ChkAutoNextFile_Changed" Unchecked="ChkAutoNextFile_Changed"/>
                 </StackPanel>
                 <Button x:Name="BtnTogglePanel" Grid.Column="1" Content="{svc:Lang Btn_CollapsePanel}" Click="BtnTogglePanel_Click"/>
             </Grid>
@@ -256,7 +257,7 @@
                         BorderThickness="2"
                         CornerRadius="4"
                         Margin="1">
-                    <TextBlock Text="문서를 여기에 놓아 열기 (.txt, .epub, .docx, .pdf)"
+                    <TextBlock Text="문서를 여기에 놓아 열기 (.txt, .md, .epub, .docx, .pdf)"
                                FontSize="16"
                                FontWeight="SemiBold"
                                Foreground="White"

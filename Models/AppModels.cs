@@ -128,6 +128,9 @@ public sealed class AppConfig
     [JsonPropertyName("last_voicestudio_voice")]
     public string LastVoiceStudioVoice { get; set; } = "";
 
+    [JsonPropertyName("auto_next_file")]
+    public bool AutoNextFile { get; set; }
+
     [JsonPropertyName("bookmarks")]
     public Dictionary<string, List<BookmarkItem>> Bookmarks { get; set; } = new();
 

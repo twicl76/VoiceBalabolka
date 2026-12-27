@@ -28,5 +28,5 @@ VoiceStudio(`http://127.0.0.1:3900`)와 연동하는 Windows 전용 TTS 데스�
 
 ## 배포 정보
 - **배포 아카이브:** `VoiceBalabolkaV100a.zip`
-- **SHA-256 (`VoiceBalabolkaV100a.zip`):** `b3e35e7433dee1b9c18262e2dbf684296f7c81f08df04d48bd6db009f2eba29e`
-- **VirusTotal 검사 결과:** https://www.virustotal.com/gui/file/b3e35e7433dee1b9c18262e2dbf684296f7c81f08df04d48bd6db009f2eba29e
+- **SHA-256 (`VoiceBalabolkaV100a.zip`):** `847b4b02b939272c01912d7c4794d2c5bab71da3e7cd6ca0bfe6a1ee6d019642`
+- **VirusTotal 검사 결과:** https://www.virustotal.com/gui/file/847b4b02b939272c01912d7c4794d2c5bab71da3e7cd6ca0bfe6a1ee6d019642
