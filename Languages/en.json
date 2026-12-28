@@ -108,5 +108,8 @@
   "Update_RepoNotSet": "GitHub repository (owner/repo) is not configured.",
   "Chk_AutoNextFile": "Auto-read Next File",
   "Tip_AutoNextFile": "When the current file finishes, automatically open and play the next file with the same extension in the same folder.",
-  "Status_AutoNextFile": "Auto-next: {0} ({1} sentences)"
+  "Status_AutoNextFile": "Auto-next: {0} ({1} sentences)",
+  "Chk_Magnifier": "Use Magnifier",
+  "Tip_Magnifier": "Enlarge the currently read line in a crisp, unclipped magnifier overlay.",
+  "Tip_MagnifierScale": "Magnifier zoom scale"
 }

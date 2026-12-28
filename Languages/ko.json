@@ -108,5 +108,8 @@
   "Update_RepoNotSet": "GitHub 저장소(owner/repo)가 설정되지 않았습니다.",
   "Chk_AutoNextFile": "다음 파일 연속 읽기",
   "Tip_AutoNextFile": "현재 파일 재생이 끝나면 같은 폴더의 같은 확장자 다음 파일을 자동으로 열어 연속 재생합니다.",
-  "Status_AutoNextFile": "연속 읽기: {0} ({1}문장)"
+  "Status_AutoNextFile": "연속 읽기: {0} ({1}문장)",
+  "Chk_Magnifier": "돋보기 사용",
+  "Tip_Magnifier": "현재 읽고 있는 문장을 큰 글씨 돋보기 창으로 잘리지 않게 확대 표시합니다.",
+  "Tip_MagnifierScale": "돋보기 확대 배율"
 }

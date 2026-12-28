@@ -156,6 +156,14 @@
                     <TextBlock x:Name="LblVolumePct" Text="100%" Width="42" VerticalAlignment="Center" Margin="6,0,12,0"/>
                     <CheckBox x:Name="ChkClipboard" Content="{svc:Lang Chk_Clipboard}" Checked="ChkClipboard_Changed" Unchecked="ChkClipboard_Changed"/>
                     <CheckBox x:Name="ChkAutoNextFile" Content="{svc:Lang Chk_AutoNextFile}" ToolTip="{svc:Lang Tip_AutoNextFile}" Margin="14,0,0,0" Checked="ChkAutoNextFile_Changed" Unchecked="ChkAutoNextFile_Changed"/>
+                    <CheckBox x:Name="ChkMagnifier" Content="{svc:Lang Chk_Magnifier}" ToolTip="{svc:Lang Tip_Magnifier}" Margin="14,0,0,0" Checked="ChkMagnifier_Changed" Unchecked="ChkMagnifier_Changed"/>
+                    <ComboBox x:Name="CmbMagnifierScale" Width="62" Margin="6,0,0,0" Padding="4,1" VerticalAlignment="Center"
+                              ToolTip="{svc:Lang Tip_MagnifierScale}" SelectionChanged="CmbMagnifierScale_SelectionChanged">
+                        <ComboBoxItem Content="1.5×" Tag="1.5"/>
+                        <ComboBoxItem Content="1.8×" Tag="1.8" IsSelected="True"/>
+                        <ComboBoxItem Content="2.2×" Tag="2.2"/>
+                        <ComboBoxItem Content="2.5×" Tag="2.5"/>
+                    </ComboBox>
                 </StackPanel>
                 <Button x:Name="BtnTogglePanel" Grid.Column="1" Content="{svc:Lang Btn_CollapsePanel}" Click="BtnTogglePanel_Click"/>
             </Grid>
@@ -211,7 +219,8 @@
                          VirtualizingPanel.VirtualizationMode="Recycling"
                          MouseDoubleClick="ListSegments_MouseDoubleClick"
                          SelectionChanged="ListSegments_SelectionChanged"
-                         SizeChanged="ListSegments_SizeChanged">
+                         SizeChanged="ListSegments_SizeChanged"
+                         ScrollViewer.ScrollChanged="ListSegments_ScrollChanged">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -264,6 +273,34 @@
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"/>
                 </Border>
+                <Canvas x:Name="MagnifierLayer"
+                        IsHitTestVisible="False"
+                        Panel.ZIndex="10"
+                        ClipToBounds="False">
+                    <Border x:Name="MagnifierOverlay"
+                            Visibility="Collapsed"
+                            IsHitTestVisible="False"
+                            Background="{DynamicResource AccentBrush}"
+                            BorderBrush="#CCFFFFFF"
+                            BorderThickness="2"
+                            CornerRadius="8"
+                            Padding="16,10"
+                            Canvas.Left="8"
+                            Canvas.Top="4"
+                            SizeChanged="MagnifierOverlay_SizeChanged">
+                        <Border.Effect>
+                            <DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="4" Opacity="0.55"/>
+                        </Border.Effect>
+                        <TextBlock x:Name="TxtMagnifier"
+                                   Foreground="{DynamicResource AccentTextBrush}"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   TextTrimming="None"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   TextOptions.TextFormattingMode="Display"
+                                   TextOptions.TextRenderingMode="ClearType"/>
+                    </Border>
+                </Canvas>
                 </Grid>
 
                 <Grid Grid.Row="2" Margin="0,6,0,0">

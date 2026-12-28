@@ -123,6 +123,8 @@ public partial class MainWindow : Window
             _config.VoiceStudioExePath = TxtVoiceStudioPath.Text.Trim();
             _config.AutoLaunchVoiceStudio = ChkAutoLaunchVoiceStudio.IsChecked == true;
             _config.AutoNextFile = ChkAutoNextFile.IsChecked == true;
+            _config.MagnifierEnabled = ChkMagnifier.IsChecked == true;
+            _config.MagnifierScale = GetSelectedMagnifierScale();
             _config.Speed = ParseDouble(TxtSpeed.Text, 1.0, 0.5, 5.0);
             _config.Volume = (int)Math.Round(SliderVolume.Value);
             _config.SentencePauseMs = ParseInt(TxtSentencePause.Text, 200, 0, 5000);
@@ -197,6 +199,10 @@ public partial class MainWindow : Window
         TxtVoiceStudioPath.Text = _config.VoiceStudioExePath;
         ChkAutoLaunchVoiceStudio.IsChecked = _config.AutoLaunchVoiceStudio;
         ChkAutoNextFile.IsChecked = _config.AutoNextFile;
+        ChkMagnifier.IsChecked = _config.MagnifierEnabled;
+        double savedScale = _config.MagnifierScale > 0 ? _config.MagnifierScale : 1.8;
+        SelectComboByTag(CmbMagnifierScale, savedScale.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+        CmbMagnifierScale.IsEnabled = _config.MagnifierEnabled;
 
         _ruleCollection.Clear();
         foreach (var r in _rulesEngine.Rules)
@@ -384,6 +390,7 @@ public partial class MainWindow : Window
         BtnPagePrev.IsEnabled = _currentPage > 0;
         BtnPageNext.IsEnabled = _currentPage < TotalPages - 1;
         UpdateCounter();
+        ScheduleMagnifierUpdate();
     }
 
     private void SelectSegment(int index)
@@ -405,6 +412,7 @@ public partial class MainWindow : Window
             ListSegments.SelectedIndex = localIdx;
         _isInternalSelection = false;
         UpdateCounter();
+        ScheduleMagnifierUpdate();
     }
 
     private void UpdateCounter()
@@ -849,6 +857,174 @@ public partial class MainWindow : Window
             SaveConfig();
     }
 
+    private bool _magnifierUpdatePending = false;
+
+    private double GetSelectedMagnifierScale()
+    {
+        var tag = GetSelectedTag(CmbMagnifierScale, "1.8");
+        return double.TryParse(tag, System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var s)
+            ? Math.Clamp(s, 1.2, 3.0)
+            : 1.8;
+    }
+
+    private void ChkMagnifier_Changed(object sender, RoutedEventArgs e)
+    {
+        if (CmbMagnifierScale is not null)
+            CmbMagnifierScale.IsEnabled = ChkMagnifier.IsChecked == true;
+        if (!_isInitializing)
+        {
+            SaveConfig();
+            ScheduleMagnifierUpdate();
+        }
+    }
+
+    private void CmbMagnifierScale_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isInitializing)
+        {
+            SaveConfig();
+            ScheduleMagnifierUpdate();
+        }
+    }
+
+    private void ListSegments_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (ChkMagnifier.IsChecked == true)
+            ScheduleMagnifierUpdate();
+    }
+
+    private void MagnifierOverlay_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (ChkMagnifier.IsChecked == true && MagnifierOverlay.Visibility == Visibility.Visible)
+            PositionMagnifierOverlay();
+    }
+
+    private void ScheduleMagnifierUpdate()
+    {
+        if (MagnifierOverlay is null || TxtMagnifier is null)
+            return;
+
+        if (ChkMagnifier.IsChecked != true || _segments.Count == 0 || _currentIndex < 0 || _currentIndex >= _segments.Count)
+        {
+            MagnifierOverlay.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        if (_magnifierUpdatePending)
+            return;
+
+        _magnifierUpdatePending = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            _magnifierUpdatePending = false;
+            UpdateMagnifier();
+        });
+    }
+
+    private void UpdateMagnifier()
+    {
+        if (ChkMagnifier.IsChecked != true || _segments.Count == 0 || _currentIndex < 0 || _currentIndex >= _segments.Count)
+        {
+            MagnifierOverlay.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var (start, end) = _pages.Count > 0
+            ? _pages[Math.Clamp(_currentPage, 0, TotalPages - 1)]
+            : (0, 0);
+
+        if (_currentIndex < start || _currentIndex >= end)
+        {
+            MagnifierOverlay.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        double areaW = ReaderDropArea.ActualWidth;
+        double areaH = ReaderDropArea.ActualHeight;
+        if (areaW < 80 || areaH < 40)
+            return;
+
+        var seg = _segments[_currentIndex];
+        var mark = seg.IsParagraphEnd ? " ¶" : "";
+        string displayText = $"{_currentIndex + 1}. {seg.Text}{mark}";
+
+        double baseFontSize = ParseInt(TxtFontSize.Text, 13, 9, 36);
+        double scale = GetSelectedMagnifierScale();
+        double magFontSize = Math.Round(baseFontSize * scale, 1);
+
+        double horizMargin = 8;
+        double overlayWidth = Math.Max(120, areaW - horizMargin * 2);
+        double maxOverlayHeight = Math.Max(60, areaH - 8);
+
+        MagnifierOverlay.Width = overlayWidth;
+        MagnifierOverlay.MaxHeight = maxOverlayHeight;
+        TxtMagnifier.Text = displayText;
+        TxtMagnifier.FontFamily = ListSegments.FontFamily;
+        TxtMagnifier.FontSize = magFontSize;
+        TxtMagnifier.LineHeight = Math.Ceiling(magFontSize * 1.38);
+
+        // If a very long sentence overflows the reader pane height at full scale,
+        // step the font size down gently so the entire sentence stays visible without clipping.
+        MagnifierOverlay.Measure(new Size(overlayWidth, double.PositiveInfinity));
+        while (MagnifierOverlay.DesiredSize.Height > maxOverlayHeight && magFontSize > baseFontSize + 1)
+        {
+            magFontSize = Math.Max(baseFontSize, magFontSize - 1.5);
+            TxtMagnifier.FontSize = magFontSize;
+            TxtMagnifier.LineHeight = Math.Ceiling(magFontSize * 1.35);
+            MagnifierOverlay.Measure(new Size(overlayWidth, double.PositiveInfinity));
+        }
+
+        MagnifierOverlay.Visibility = Visibility.Visible;
+        PositionMagnifierOverlay();
+    }
+
+    private void PositionMagnifierOverlay()
+    {
+        if (MagnifierOverlay.Visibility != Visibility.Visible)
+            return;
+
+        double areaW = ReaderDropArea.ActualWidth;
+        double areaH = ReaderDropArea.ActualHeight;
+        if (areaW < 80 || areaH < 40)
+            return;
+
+        double horizMargin = 8;
+        double overlayWidth = Math.Max(120, areaW - horizMargin * 2);
+        MagnifierOverlay.Measure(new Size(overlayWidth, double.PositiveInfinity));
+        double magH = MagnifierOverlay.DesiredSize.Height;
+
+        double targetTop = 4;
+        var (start, end) = _pages.Count > 0
+            ? _pages[Math.Clamp(_currentPage, 0, TotalPages - 1)]
+            : (0, 0);
+
+        if (_currentIndex >= start && _currentIndex < end)
+        {
+            int localIdx = _currentIndex - start;
+            if (ListSegments.ItemContainerGenerator.ContainerFromIndex(localIdx) is ListBoxItem container
+                && container.ActualHeight > 0)
+            {
+                try
+                {
+                    var topLeft = container.TranslatePoint(new Point(0, 0), ReaderDropArea);
+                    double itemCenterY = topLeft.Y + container.ActualHeight / 2.0;
+                    targetTop = itemCenterY - magH / 2.0;
+                }
+                catch
+                {
+                    targetTop = (areaH - magH) / 2.0;
+                }
+            }
+        }
+
+        double maxTop = Math.Max(4, areaH - magH - 4);
+        targetTop = Math.Clamp(targetTop, 4, maxTop);
+
+        Canvas.SetLeft(MagnifierOverlay, horizMargin);
+        Canvas.SetTop(MagnifierOverlay, targetTop);
+    }
+
     private bool TryLoadNextSequentialFile()
     {
         var candidate = _currentFilePath;
@@ -886,6 +1062,14 @@ public partial class MainWindow : Window
         }
     }
 
+    private static readonly Regex NumberChunkRegex = new(@"\d+", RegexOptions.Compiled);
+
+    private static string BuildSeriesSignature(string filePath)
+    {
+        var stem = Path.GetFileNameWithoutExtension(filePath);
+        return NumberChunkRegex.Replace(stem, "<NUM>").ToLowerInvariant();
+    }
+
     private static string? FindNextSequentialFile(string currentFilePath)
     {
         if (string.IsNullOrWhiteSpace(currentFilePath))
@@ -896,15 +1080,21 @@ public partial class MainWindow : Window
             return null;
 
         var ext = Path.GetExtension(currentFilePath);
-        var files = Directory.EnumerateFiles(dir)
+        var sameExtFiles = Directory.EnumerateFiles(dir)
             .Where(f => string.Equals(Path.GetExtension(f), ext, StringComparison.OrdinalIgnoreCase))
             .OrderBy(f => Path.GetFileName(f), NaturalFileNameComparer.Instance)
             .ToList();
 
+        var currentSignature = BuildSeriesSignature(currentFilePath);
+        var seriesFiles = sameExtFiles
+            .Where(f => string.Equals(BuildSeriesSignature(f), currentSignature, StringComparison.Ordinal))
+            .ToList();
+
+        var targetList = seriesFiles.Count >= 2 ? seriesFiles : sameExtFiles;
         var fullCurrent = Path.GetFullPath(currentFilePath);
-        int idx = files.FindIndex(f => string.Equals(Path.GetFullPath(f), fullCurrent, StringComparison.OrdinalIgnoreCase));
-        if (idx >= 0 && idx + 1 < files.Count)
-            return files[idx + 1];
+        int idx = targetList.FindIndex(f => string.Equals(Path.GetFullPath(f), fullCurrent, StringComparison.OrdinalIgnoreCase));
+        if (idx >= 0 && idx + 1 < targetList.Count)
+            return targetList[idx + 1];
 
         return null;
     }
@@ -1000,6 +1190,7 @@ public partial class MainWindow : Window
         {
             _currentIndex = item.GlobalIndex;
             UpdateCounter();
+            ScheduleMagnifierUpdate();
         }
     }
 
@@ -1193,6 +1384,7 @@ public partial class MainWindow : Window
             if (_currentIndex >= 0) _currentPage = FindPageForIndex(_currentIndex);
             RenderCurrentPage();
         }
+        ScheduleMagnifierUpdate();
     }
 
     private void ListSegments_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -1204,6 +1396,7 @@ public partial class MainWindow : Window
             if (_currentIndex >= 0) _currentPage = FindPageForIndex(_currentIndex);
             RenderCurrentPage();
         }
+        ScheduleMagnifierUpdate();
     }
 
     private void RefreshBookmarkList()

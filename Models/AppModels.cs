@@ -131,6 +131,12 @@ public sealed class AppConfig
     [JsonPropertyName("auto_next_file")]
     public bool AutoNextFile { get; set; }
 
+    [JsonPropertyName("magnifier_enabled")]
+    public bool MagnifierEnabled { get; set; }
+
+    [JsonPropertyName("magnifier_scale")]
+    public double MagnifierScale { get; set; } = 1.8;
+
     [JsonPropertyName("bookmarks")]
     public Dictionary<string, List<BookmarkItem>> Bookmarks { get; set; } = new();
 
