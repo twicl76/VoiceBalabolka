@@ -77,6 +77,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _player.PlaybackFinished += OnPlaybackFinished;
         Lang.LanguageChanged += OnLanguageChanged;
+        FallbackTts.StatusReporter = msg => Dispatcher.BeginInvoke(() => LblStatus.Text = msg);
 
         _clipboardTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
         _clipboardTimer.Tick += ClipboardTimer_Tick;
